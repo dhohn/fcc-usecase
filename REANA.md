@@ -1,4 +1,4 @@
-# Running the tutorial on REANA
+# Running on REANA
 
 The FCC-ee e+e- -> Z(mu+mu-)H(bb) chain is described in [CWL](https://www.commonwl.org/)
 (`cwlVersion: v1.0`, the version REANA's cwltool 3.1.20210628163208 runs). CWL is the only
@@ -15,28 +15,13 @@ reana-client run -w gentoana-zh-cwl -f reana-cwl.yaml
 reana-client run -w design-idea -f reana-design.yaml
 ```
 
-## Status: validated, not executed
+## Status
 
-What has been checked: the CWL validates with cwltool 3.1.20210628163208 (REANA's) and with
-current cwltool; `reana-client validate` accepts both specifications; the test suite passes;
-the non-Key4hep tools (stage-in of the three generator records, the model record and the IDEA
-detector) ran locally with `cwltool --no-container`, see
-[`docs/superpowers/evaluations/phase1/local-run.txt`](docs/superpowers/evaluations/phase1/local-run.txt).
-
-What has **not** been executed anywhere, and is therefore unverified:
-
-- every Key4hep step: WHIZARD, Pythia, the Delphes reconstruction (`k4run`), `fccanalysis`
-  (stage 1, cut-variable shapes, stage 2, plots);
-- `fccanalysis` loading the configurations in `Analysis/ee/analysis/` by path (`import env`
-  relative to `__file__`, an absolute include path);
-- the `k4run` property overrides of [`Sim/ee/reana/delphes_reco.py`](Sim/ee/reana/delphes_reco.py)
-  (`--k4SimDelphesAlg.DelphesCard=`, `--k4SimDelphesAlg.DelphesOutputSettings=`);
-- how REANA stages `Directory` inputs (the detector, records, tools);
-- the link of the pre-simulated `p8_ee_ZZ_mumubb_ecm240` to the generator sample
-  `p8_ee_ZZ_mumu_ecm240` (the record says `basedOnVerified: false`).
-
-Your first `reana-client run -f reana-cwl.yaml` or `-f reana-design.yaml` is the first execution
-of all of these. Run records claim the licence CC BY-SA 4.0 for now.
+Run on reana.cern.ch (CWL engine 0.9.4, cwltool 3.1.20210628163208): `reana-design.yaml` end to end,
+including `design_run.py submit`, `fetch` and `compare`. Not run on REANA: the generation steps
+of `reana-cwl.yaml` (WHIZARD, Pythia). Stage-out to Storage4PUNCH has been tested against a
+local WebDAV server only; `root://` locations are untested (the committed records are all
+https).
 
 ## The workflows
 
@@ -53,10 +38,17 @@ gentoana.cwl
     stage-in-detector, stage-in-model
     reco            per sample, scattered
     stage1 -> cut-variable-shapes -> stage2 -> plots
+    tracking-perf     on the reconstructed samples
 ```
 
 The tools are in [`workflows/cwl/tools/`](workflows/cwl/tools). `design.cwl` names its bundle
 outputs `*_bundle`; this works around a `cwltool --pack` bug.
+
+REANA's CWL engine runs all jobs of a run in one shared directory, copies that directory into
+each job's output while other jobs are still writing, and reports a job as finished whatever
+its exit code. So every tool works in a private hidden directory (`.job-XXXXXX`) and moves its
+finished output into place with a single `mv` at the end. A failed job moves nothing, its
+output glob matches nothing, and the workflow fails.
 
 ### Bundles
 
@@ -79,7 +71,7 @@ Data travels between steps as directories.
 
 `outputs/` in the workspace: `mumuH.log` (full chain only), one reconstructed bundle per
 sample named after it (`outputs/<sample>`, the names in `samples.json`), and the product
-bundles `stage1`, `shapes`, `stage2`, `plots`. cwltool names a final directory output by its
+bundles `stage1`, `shapes`, `stage2`, `plots` and `tracking`. cwltool names a final directory output by its
 basename, so every product tool writes a bundle directory of its own name; the generator-level
 signal bundle is internal (its name is the reconstructed bundle's). The analysis scripts in
 [`Analysis/ee/analysis/`](Analysis/ee/analysis) take their paths from `ANA_*`-style environment
@@ -157,7 +149,8 @@ file the reconstruction runs.
 
 ## Records of the products
 
-Every producing step (`gen-pythia`, `reco`, `stage1`, `cut-variable-shapes`, `stage2`, `plots`)
+Every producing step (`gen-pythia`, `reco`, `stage1`, `cut-variable-shapes`, `stage2`, `plots`,
+`tracking-perf`)
 writes the record of its product with [`stage_out.py`](Analysis/ee/reana/stage_out.py), into
 the bundle as `record.json`. With `stage_out_url` set, the files and the record are also
 published to Storage4PUNCH (WebDAV) at `<stage_out_url>/<name>/<run-id>/`, which it refuses to
@@ -182,8 +175,7 @@ overwrite; empty, nothing is uploaded and no token is needed.
   `fcc-tutorial:<name>/<run-id>` for a published one. [`record_graph.py`](Analysis/ee/reana/record_graph.py)
   joins records on them (`--format mermaid|dot`).
 
-Open questions: the Storage4PUNCH endpoint and where the token comes from are not settled, so
-there is no default endpoint, and stage-out has only been tested against a local server.
+There is no default Storage4PUNCH endpoint.
 
 ## The recipe crate
 
@@ -203,20 +195,13 @@ The generator packs the CWL with a pinned cwltool (3.3.20261106131234) and produ
 output; a test regenerates it and fails on any difference.
 [`recipe.py`](Analysis/ee/reana/recipe.py) reads and validates the crate.
 
-## Design-loop entry
-
-`reana-design.yaml` is the entry for changing the design (detector, later more) without
-generating again: it takes the generator-level records of all three samples
-(`gen_records` in `design-job.yml`) and runs reconstruction, analysis and plots. To try
-another detector, edit `detector` in `workflows/cwl/design-job.yml` and submit again, or use the
-driver described in the next section. Run crates, comparison and restart planning are
-described at the end of the design-loop section.
-
 ## Design loop
 
-The loop: describe a detector change in a small JSON file, let `tools/design_run.py` build the
-detector and the run inputs, submit, fetch the tracking numbers, look at them, change the file,
-repeat. Nothing here has run on REANA yet; see "What has not been run" below.
+`reana-design.yaml` runs the chain without generation: it takes the generator-level records of
+all three samples (`gen_records` in `design-job.yml`) and runs reconstruction, analysis, plots
+and tracking performance for one detector. The loop: describe a detector change in a small JSON
+file, let `tools/design_run.py` build the detector and the run inputs, submit, fetch the
+tracking numbers, compare, change the file, repeat.
 
 ### 1. Write a design file
 
@@ -309,9 +294,8 @@ the bundle `outputs/tracking/` (CWL step `tracking-perf`, script
   these all come from the primary interaction or its decays.
 - **Efficiency**: the fraction of them matched to a reconstructed charged particle with a
   track: same charge, dR(eta, phi) < 0.01, one-to-one, closest pairs first, comparing with the
-  truth direction at the closest approach to the beam line (where a track reports it; the
-  production direction would lose particles from displaced decays, more so in a stronger field:
-  92.5% instead of 99.7% for the ZH signal in IDEA). This kinematic
+  truth direction at the closest approach to the beam line, where a track reports it (the
+  production direction would lose particles from displaced decays). This kinematic
   matching stands in for the reco-MC links, which k4SimDelphes in the pinned release
   (`2026-04-08`) writes empty: the fix (key4hep/k4SimDelphes#171, merged 2026-11-12) is not in
   any CVMFS build yet. `diagnostics` records the matching used and the number of links per
@@ -344,30 +328,14 @@ The d0 sign check is on displaced tracks (|truth d0| > 0.1 mm, `n_displaced` of 
 `d0_displaced_resolution_um` is their d0 residual width with the sign as is,
 `d0_displaced_flipped_resolution_um` with the track d0 sign flipped. The first must be much
 smaller than the second; the other way round means the sign convention is wrong. (Prompt tracks
-have truth d0 near 0, so a flipped sign would not show in the headline.) The first REANA run
-gave 8.2 um against 1001 um for the signal. `d0_truth_correlation`, the Pearson correlation of
-track and truth d0, is also given, but a few long-lived decays with large d0 dominate it (it was
-+0.15 in that run), so use the residual widths.
+have truth d0 near 0, so a flipped sign would not show in the headline.)
+`d0_truth_correlation`, the Pearson correlation of track and truth d0, is also given, but a few
+long-lived decays with large d0 dominate it, so use the residual widths.
 
 Every record of a run from the reco bundle on (reco, tracking, stage 1, stage 2, plots) carries
 `detector` (the detector name) and `detectorDefinition` (the detector record's definition id) in
 its physics, so a product says which detector it came from. A run whose input records reach one
 record with two different detectors is refused.
-
-### What has not been run
-
-Everything above up to the generated files was checked at prepare level: building detectors
-from design files, the refusal to overwrite, byte-identical regeneration, the generated job
-file and specification (they reference only uploaded paths), and the failure of edits that
-match nothing. Not run, and therefore unverified until your first run:
-
-- the tracking script as a whole: the branch names of the EDM4hep output (`Particle`,
-  `ReconstructedParticles`, `EFlowTrack` and their relation branches), the D0 sign and units of
-  the track states (mm assumed), and the track relation. The step is expected to fail loudly,
-  naming the missing column or collection, if one is wrong; fixing it is a change in
-  `tracking_perf.py`, not in your design;
-- every Key4hep step from the first chapters of this file (see Status above);
-- `submit` and `fetch` themselves, against a real REANA server.
 
 Compare designs by the `headline` of each run, checking the diagnostics first.
 
@@ -384,7 +352,9 @@ python3 tools/design_run.py fetch IDEA_my_try results --all   # also the reconst
 `results/.fetched`); a re-fetch clears the earlier bundles first, so no stale bundle hides a failed
 step. A directory that is, or contains, the repository is refused. The download goes to
 `results/.download` first and is refused if it contains any symbolic link or a top-level name
-fetch owns (`inputs`, `records`, `ro-crate-metadata.json`). It makes `results` absolute (`reana-client` runs from the repository root), downloads the
+fetch owns (`inputs`, `records`, `ro-crate-metadata.json`). `reana-client` delivers globs and
+directories as zip archives; fetch unpacks them and refuses members with absolute or `..` paths
+and symbolic links. It makes `results` absolute (`reana-client` runs from the repository root), downloads the
 selection in `DOWNLOAD` in [`design_run.py`](tools/design_run.py) (every `outputs/*/record.json`
 and `sample.json`, all of `outputs/tracking` and `outputs/plots`; the reconstruction ROOT files
 only with `--all`), moves `results/outputs/*` up into `results/`, and then writes
@@ -401,10 +371,6 @@ A declared output that did not arrive (a failed step) is a warning, not an error
 marks the step with a `FailedActionStatus` and no `CreateAction`
 (`run_crate.py`'s `missing_steps()` lists them). A run whose `git_commit` was empty gives a
 crate saying `reproducible: false` with the reason, not one claiming a commit.
-
-Unverified until a real run: that `reana-client download` keeps the workspace-relative path
-(`outputs/<x>/...`, handled; a flat layout works too) and that it accepts the file selection
-(directories and `*` globs). If it does not, change `DOWNLOAD` only; `--all` is the fallback.
 
 ### Comparing designs
 
@@ -435,8 +401,7 @@ python3 tools/plan_restart.py results --change stage-in-detector:detector=Analys
 everything downstream, in recipe order), `reuse` (the run's records the re-run steps read from
 steps that do not re-run), `stage_in` (the same, per input port of a re-run step) and `changed`
 (port to the identifier of what replaces it). A port the run never consumed fails and names the
-available ports. This is the stand-in for DRPHub's restart service; it plans, it does not
-submit.
+available ports. It plans, it does not submit.
 
 ### Tests
 
@@ -447,17 +412,7 @@ uv run --no-project --python 3.9 --with pytest --with pyyaml --with rocrate --wi
 
 `--with matplotlib` is needed for the plot test.
 
-## What was removed, and why
+## Running locally
 
-Phase 1 moved the whole chain to CWL and removed the earlier descriptions: the serial
-specifications (`reana.yaml`, `reana-c4p.yaml`, `reana-from-reco.yaml`, `Analysis/ee/reana.yaml`),
-the Snakemake and yadage workflows and their specifications, `run_local.py` (a local runner for
-the serial specs), `plan.py` (restart planning for the serial recipe) and the tests of all of
-them. Two descriptions of the same chain drift apart (the Snakemake, yadage and earlier CWL specs accepted
-`stage_out_url` and `git_commit` but did not record their products); CWL covers bundles, scatter over samples
-and sub-workflows, and a recipe crate can be generated from it. Compute4PUNCH specifications
-went with the serial ones and are not available until they are made for CWL. The history
-is in git (branch `reana` and earlier commits of this branch). To run the CWL locally without
-REANA, use `cwltool` with the job file on stdin from the repository root, for example
-`cwltool workflows/cwl/design-from-records.cwl - < workflows/cwl/design-job.yml`; this needs
-CVMFS and the Key4hep image, and has not been done.
+`cwltool workflows/cwl/design-from-records.cwl - < workflows/cwl/design-job.yml` from the
+repository root runs the workflow without REANA; it needs CVMFS and the Key4hep image (x86_64).
