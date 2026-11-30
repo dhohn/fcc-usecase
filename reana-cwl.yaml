@@ -38,7 +38,6 @@ inputs:
     - Analysis/ee/detectors
     - Gen/ee
     - Sim/ee/reana
-    - recipe
     - workflows/cwl
   parameters:
     input: workflows/cwl/gentoana-job.yml

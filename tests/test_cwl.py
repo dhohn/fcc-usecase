@@ -18,7 +18,6 @@ CWL = ROOT / "workflows" / "cwl"
 TOOLS = CWL / "tools"
 ANALYSIS = CWL / "analysis.cwl"
 REANA = ROOT / "Analysis" / "ee" / "reana"
-FIXTURE = Path(__file__).resolve().parent / "fixtures" / "recipe-reco.json"
 ZZ = "p8_ee_ZZ_mumubb_ecm240"
 IMAGE = "ghcr.io/key4hep/key4hep-images/alma9:latest"
 
@@ -87,7 +86,7 @@ def test_no_initial_workdir():
         assert "${" not in text.replace("$${", ""), f.name  # would be a JS expression
 
 
-def test_record_commands_name_analysis_steps_and_ports():
+def test_record_commands_name_analysis_steps():
     analysis = load(ANALYSIS)
     producing = {"reco": "reco_sample", "stage1": "stage1", "cut-variable-shapes": "shapes",
                  "stage2": "stage2", "plots": "plots"}
@@ -95,7 +94,7 @@ def test_record_commands_name_analysis_steps_and_ports():
         run = analysis["steps"][step]["run"]
         tool = load(CWL / run)
         script = tool["arguments"][0]
-        assert "--step %s --port %s " % (step, port) in script, step
+        assert "--step %s " % step in script, step
         # the record's definition files include the tool's own CWL and the workflow's
         assert '--definition-file "workflows/cwl/tools/$TOOL_CWL_NAME"' in script, step
         assert '--definition-file "workflows/cwl/$WORKFLOW_CWL_NAME"' in script, step
@@ -125,7 +124,7 @@ def test_zz_marker_through_reco_record_step(tmp_path):
         "card": detector / "delphes_card.tcl", "output_settings": detector / "output_settings.tcl",
         "detector_record": detector / "IDEA-ro-crate-metadata.json",
         "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
-        "recipe": FIXTURE, "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
+        "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
         "tool_cwl": TOOLS / "reco.cwl", "workflow_cwl": ANALYSIS,
     }
     env, args = substitute(load(TOOLS / "reco.cwl"), values)
@@ -178,7 +177,7 @@ def test_reco_jobs_share_one_directory(tmp_path):
             "card": detector / "delphes_card.tcl", "output_settings": detector / "output_settings.tcl",
             "detector_record": detector / "IDEA-ro-crate-metadata.json",
             "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
-            "recipe": FIXTURE, "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
+            "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
             "tool_cwl": TOOLS / "reco.cwl", "workflow_cwl": ANALYSIS,
         }
         env, args = substitute(tool, values)
@@ -213,7 +212,7 @@ def test_failed_job_leaves_no_output(tmp_path):
         "card": detector / "delphes_card.tcl", "output_settings": detector / "output_settings.tcl",
         "detector_record": detector / "IDEA-ro-crate-metadata.json",
         "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
-        "recipe": FIXTURE, "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
+        "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
         "tool_cwl": TOOLS / "reco.cwl", "workflow_cwl": ANALYSIS,
     }
     tool = load(TOOLS / "reco.cwl")
@@ -239,7 +238,7 @@ def test_reco_refuses_gen_bundle_without_one_gen_file(tmp_path):
     d = tmp_path / "s"
     d.mkdir()
     values = {k: "x" for k in ("tools", "key4hep_release", "steering", "card", "output_settings",
-                               "detector_record", "samples_json", "records", "recipe", "spec",
+                               "detector_record", "samples_json", "records", "spec",
                                "stage_out_url", "git_commit", "tool_cwl", "workflow_cwl")}
     values["gen_sample"] = d
     env, args = substitute(load(TOOLS / "reco.cwl"), values)
@@ -337,7 +336,7 @@ def test_job_files_are_uploaded_by_the_spec(entry):
     assert spec["inputs"]["parameters"]["input"] == "workflows/cwl/" + job_name
     files, dirs = spec["inputs"]["files"], spec["inputs"]["directories"]
     for d in ("Analysis/ee/reana", "Analysis/ee/analysis", "Analysis/ee/records",
-              "Analysis/ee/detectors", "Gen/ee", "Sim/ee/reana", "recipe", "workflows/cwl"):
+              "Analysis/ee/detectors", "Gen/ee", "Sim/ee/reana", "workflows/cwl"):
         assert d in dirs, d
     assert "Analysis/ee/samples.json" in files
     for loc in locations(load(CWL / job_name)):
@@ -370,7 +369,7 @@ def test_old_cwl_is_gone():
 def test_generator_record_step():
     tool = load(TOOLS / "gen-pythia.cwl")
     script = tool["arguments"][0]
-    assert "--step gen-pythia --port gen_sample --kind sample" in script
+    assert "--step gen-pythia --kind sample" in script
     assert "--source-key gen" in script and "--bundle-out" in script
     for f in ("Gen/ee/mumuH.sin", "Gen/ee/mumuH_Hbb.cmd", "Gen/ee/pythia_gen.py"):
         assert "--definition-file " + f in script
@@ -519,7 +518,7 @@ def test_reco_stage1_stage2_chain_with_fake_key4hep(tmp_path):
     detector = ROOT / "Analysis/ee/detectors/IDEA"
     common = {"tools": tools, "key4hep_release": "2026-04-08", "analysis": ROOT / "Analysis/ee/analysis",
               "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
-              "recipe": ROOT / "recipe/ro-crate-metadata.json", "spec": GENTOANA,
+              "spec": GENTOANA,
               "workflow_cwl": ANALYSIS, "stage_out_url": "", "git_commit": ""}
     gen = fake_gen_bundle(tmp_path / "in")
     reco_work = run_tool("reco", dict(common, steering=ROOT / "Sim/ee/reana/delphes_reco.py",

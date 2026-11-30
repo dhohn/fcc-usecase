@@ -150,9 +150,7 @@ overwrite; empty, nothing is uploaded and no token is needed.
   ids), with `--input-bundle` for bundles (a bundle without a matching `record.json` fails,
   naming the bundle) and `--input-record` for single records, so a change upstream changes the
   definition downstream.
-- The record names its recipe step and port (`--recipe`, `--step`, `--port`; a `ControlAction`
-  links the run to the `HowToStep`). `stage_out.py` refuses to write when the product does not
-  match its declared output port, e.g. a directory where a file port is declared.
+- The record names the workflow step that made it (`--step`, the step id in the CWL).
 - Provenance: a `CreateAction` with the spec as it was at `git_commit` (a pinned URL), every
   parameter, the image, the step and the fixed seeds. REANA workspaces are not git checkouts, so
   pass `-p git_commit=$(git rev-parse HEAD)` and push it; otherwise (or if the submitted files
@@ -165,24 +163,6 @@ overwrite; empty, nothing is uploaded and no token is needed.
   `fcc-tutorial:<name>/<run-id>` for a published one.
 
 There is no default Storage4PUNCH endpoint.
-
-## The recipe crate
-
-[`recipe/ro-crate-metadata.json`](recipe/ro-crate-metadata.json) is a Workflow RO-Crate that
-describes the steps and ports of the CWL: steps `#step-<cwl step id>`, ports
-`#port-<cwl step id>-<cwl port id>` with a bundle kind (`sample`, `product`, `record`, `file`,
-`directory`, `parameter`), and the connections between them. It is generated, never edited by
-hand; after any change of a step or port of the workflows, regenerate it from the repository
-root:
-
-```bash
-python3 tools/make_recipe.py --cwl workflows/cwl/gentoana.cwl \
-    --out recipe/ro-crate-metadata.json
-```
-
-The generator packs the CWL with a pinned cwltool (3.3.20261106131234) and produces byte-stable
-output; a test regenerates it and fails on any difference.
-[`recipe.py`](Analysis/ee/reana/recipe.py) reads and validates the crate.
 
 ### Tests
 

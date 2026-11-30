@@ -48,9 +48,6 @@ inputs:
   cwl_gen_pythia:
     type: File
     doc: workflows/cwl/tools/gen-pythia.cwl, a definition file of the signal record
-  recipe:
-    type: File
-    doc: The recipe crate
   spec:
     type: File
     doc: The workflow file the run is submitted with, recorded as the spec
@@ -94,7 +91,6 @@ steps:
       workflow_cwl: cwl_generate
       samples_json: samples_json
       records: records
-      recipe: recipe
       spec: spec
       stage_out_url: stage_out_url
       git_commit: git_commit

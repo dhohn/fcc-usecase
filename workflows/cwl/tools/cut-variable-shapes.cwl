@@ -18,7 +18,6 @@ requirements:
       RELEASE: $(inputs.key4hep_release)
       STAGE1: $(inputs.stage1.path)
       SAMPLES_JSON: $(inputs.samples_json.path)
-      RECIPE: $(inputs.recipe.path)
       SPEC: $(inputs.spec.path)
       SPEC_NAME: $(inputs.spec.basename)
       TOOL_CWL: $(inputs.tool_cwl.path)
@@ -41,15 +40,14 @@ arguments:
     cd "`mktemp -d "$O/.job-XXXXXX"`"
     P=$PWD/publish
     publish() { mkdir -p "$O/`dirname "$1"`"; mv "$P/$1" "$O/$1"; }
-    mkdir -p "$P/shapes" Analysis/ee workflows/cwl/tools recipe
+    mkdir -p "$P/shapes" Analysis/ee workflows/cwl/tools
     ln -s "$ANALYSIS" Analysis/ee/analysis
     ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
     ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
     ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
-    ln -s "$RECIPE" recipe/ro-crate-metadata.json
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$STAGE1" ANA_OUTPUT_DIR="$P/shapes"
     bash "$TOOLS/k4env.sh" "$RELEASE" python3 "$ANALYSIS/cut_vars.py"
-    python3 "$TOOLS/stage_out.py" --location "shapes/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step cut-variable-shapes --port shapes --kind product --name cut-variable-shapes --bundle-out "$P/shapes" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/cut_vars.py --input-bundle "$STAGE1"
+    python3 "$TOOLS/stage_out.py" --location "shapes/" --url "$STAGE_OUT_URL" --step cut-variable-shapes --kind product --name cut-variable-shapes --bundle-out "$P/shapes" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/cut_vars.py --input-bundle "$STAGE1"
     publish "shapes"
   - bash
 
@@ -67,9 +65,6 @@ inputs:
   samples_json:
     type: File
     doc: Analysis/ee/samples.json
-  recipe:
-    type: File
-    doc: The recipe crate
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

@@ -1,4 +1,4 @@
-"""The recipe crate and the run records validate against the published profiles.
+"""The run records validate against the published profiles.
 
 rocrate-validator (PyPI roc-validator) needs Python >= 3.10, so it runs in a uv
 subprocess with Python 3.11, whatever interpreter runs the tests. The test is skipped
@@ -14,7 +14,7 @@ import pytest
 
 import records
 import stage_out
-from test_stage_out import ws, dav, chain, env, RECIPE  # noqa: F401 (fixtures)
+from test_stage_out import ws, dav, chain, env  # noqa: F401 (fixtures)
 
 log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,16 +59,6 @@ def validate(tmp_path, doc, profile, skip=()):
     return must, ["%s %s" % (i["check"]["identifier"], i["message"]) for i in must]
 
 
-def test_recipe_validates(tmp_path):
-    recipe = json.loads(RECIPE.read_text())
-    for profile, skip in (("workflow-ro-crate-1.0", ()),
-                          ("workflow-ro-crate-1.1", VALIDATOR_BUG)):
-        must, msgs = validate(tmp_path, recipe, profile, skip)
-        assert not must, "recipe, %s:\n%s" % (profile, "\n".join(msgs))
-    licence = {e["@id"]: e for e in recipe["@graph"]}["./"]["license"]["@id"]
-    assert licence == "https://spdx.org/licenses/CC-BY-SA-4.0"
-
-
 def test_run_record_validates(chain, dav, tmp_path):
     bundle = chain / "out" / "sig"
     bundle.mkdir(parents=True)
@@ -76,7 +66,7 @@ def test_run_record_validates(chain, dav, tmp_path):
     assert stage_out.main([
         "--url", dav.url + "/store", "--name", "sig", "--kind", "sample", "--samples",
         "Analysis/ee/samples.json", "--bundle-out", str(bundle), "--spec", "reana.yaml",
-        "--step", "reco", "--port", "reco_sample", "--recipe", "recipe/ro-crate-metadata.json",
+        "--step", "reco",
         "--image", "img:1", "--run-id", "run1", "--definition-file", "Gen/ee/mumuH.sin",
         "--param", "key4hep_release=2026-04-08"]) == 0
     doc = json.loads((bundle / "record.json").read_text())

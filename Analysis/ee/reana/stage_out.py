@@ -5,7 +5,7 @@ Storage4PUNCH (WebDAV).
 Usage: stage_out.py --url BASE --name NAME (--record-out PATH | --bundle-out DIR)
          --spec SPEC --step STEP
          --image IMAGE [--kind sample|product] [--samples SAMPLES_JSON]
-         [--source-key record|gen] [--recipe RECIPE --port PORT]
+         [--source-key record|gen]
          [--input-record REF ...] [--sample-json-out PATH] [--param K=V ...]
          [--definition-file PATH ...] [--git-commit SHA] [--repository URL]
          [--raw-base URL] [--run-id ID] [--inputs-dir DIR] FILE...
@@ -23,13 +23,6 @@ directory must not exist yet.
   stage 1 and 2 read, pointing at the new record.
 --kind product: analysis outputs (no physics, no samples.json); --name is free.
 
---recipe RECIPE --step STEP --port PORT: the step must be in the recipe (generated from
-  the CWL) and have the output port PORT, the port's bundleKind must be the --kind given
-  (sample or product; file, record, parameter and directory ports are refused), and the bundle
-  (--bundle-out) must hold a data file (and, for sample, its sample.json), else exit 1
-  naming step and port before anything is uploaded or written. The CreateAction is
-  linked to its recipe step by a ControlAction.
-
 --input-bundle DIR (repeatable): like --input-record DIR/record.json, but DIR must hold
   that record and every file it lists with the recorded sha256, else exit 1 naming DIR
   before anything is uploaded or written.
@@ -40,9 +33,9 @@ directory must not exist yet.
   --sample-json-out.
 
 --input-record REF (repeatable): records of the inputs (generator, detector, upstream
-  products). With --recipe the definition gains "step" and "inputs" (the sorted
-  definition ids of those records), so it changes with any upstream definition and not
-  with the order of the records; isBasedOn lists their identifiers.
+  products). The definition holds "step" and "inputs" (the sorted definition ids of
+  those records), so it changes with any upstream definition and not with the order of
+  the records; isBasedOn lists their identifiers.
 
 Environment:
   S4P_TOKEN           required, sent as a bearer token to BASE only
@@ -68,7 +61,6 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import recipe as recipe_mod
 import records
 from records import FileEntry, Location
 
@@ -175,44 +167,6 @@ def _common_parent(paths: List[Path]) -> str:
     return rel.rstrip("/") + "/"
 
 
-def check_port(recipe_path: str, step: str, port: str, files: List[Path],
-               bundle: Optional[str] = None, args_kind: str = "sample") -> None:
-    """Fail unless `step` has the output `port` and the output matches it.
-
-    The port's kind decides (sample: data file and sample.json, which stage_out writes
-    for --kind sample; product: a data file; file/record/parameter/directory: refused).
-    """
-    try:
-        rec = recipe_mod.load(recipe_path)
-    except (OSError, ValueError, KeyError) as e:
-        raise StageOutError("cannot read recipe %s: %s" % (recipe_path, e))
-    found = [s for s in rec.steps() if s.name == step]
-    if not found:
-        raise StageOutError("step %r is not in recipe %s" % (step, recipe_path))
-    ports = [p for p in found[0].outputs if p.name == port]
-    if not ports:
-        raise StageOutError("step %s has no output port %r (it has: %s)"
-                            % (step, port, ", ".join(p.name for p in found[0].outputs) or "none"))
-
-    def fail(why: str) -> StageOutError:
-        return StageOutError("step %s, port %s: %s" % (step, port, why))
-
-    # kind rules: the output must be a bundle of the port's kind
-    kind = ports[0].kind
-    if kind not in ("sample", "product"):
-        raise fail("port kind %r is not recorded by stage_out" % kind)
-    if bundle is None:
-        raise fail("a %s port is recorded from a bundle, give --bundle-out" % kind)
-    if kind != args_kind:
-        raise fail("port kind is %s but --kind %s was given%s" % (
-            kind, args_kind, " (sample.json would not be written)" if kind == "sample" else ""))
-    if not files:
-        raise fail("bundle %s has no data file" % bundle)
-    if kind == "sample" and not (Path(bundle) / "sample.json").is_file() \
-            and args_kind != "sample":
-        raise fail("bundle %s has no sample.json" % bundle)
-
-
 BUNDLE_META = ("record.json", "sample.json")
 
 
@@ -317,10 +271,6 @@ def publish(args: argparse.Namespace) -> None:
             raise StageOutError("unsafe file name: %r" % n)
     if len(set(names)) != len(names):
         raise StageOutError("file names are not unique")
-    if bool(args.recipe) != bool(args.port):
-        raise StageOutError("--recipe and --port go together")
-    if args.recipe:
-        check_port(args.recipe, args.step, args.port, paths, args.bundle_out, args.kind)
     sample = args.kind == "sample"
     if sample and not args.samples:
         raise StageOutError("--samples is required for --kind sample")
@@ -373,7 +323,6 @@ def publish(args: argparse.Namespace) -> None:
         elif input_phys[-1].get("detectorDefinition"):  # carried down from a reco record
             detectors.setdefault(input_phys[-1]["detectorDefinition"],
                                  input_phys[-1].get("detector"))
-    chained = bool(args.recipe)
 
     physics: dict = {}
     base_content: dict = {}
@@ -418,8 +367,7 @@ def publish(args: argparse.Namespace) -> None:
             physics["detector"] = det_name
 
     content = definition_content(base_content, args.definition_file, params,
-                                 step=args.step if chained else None,
-                                 inputs=input_defs if chained else None)
+                                 step=args.step, inputs=input_defs)
     def_id = records.definition_id(name, content)
     ok, reason = check_reproducible(args.git_commit, args.raw_base, args.definition_file,
                                     args.spec)
@@ -462,10 +410,6 @@ def publish(args: argparse.Namespace) -> None:
                               else _common_parent(paths)), "image": args.image,
               "parameters": params,
               "end_time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    if args.recipe:
-        action["step_ref"] = "%s%s/%s#step-%s" % (
-            records.SPEC_BLOB, args.git_commit,
-            args.recipe[2:] if args.recipe.startswith("./") else args.recipe, args.step)
     if os.environ.get("REANA_USER"):
         action["agent"] = os.environ["REANA_USER"]
     what = "Generated" if gen else ("Simulated" if sample else "Product")
@@ -524,8 +468,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--samples", default=None)
     ap.add_argument("--kind", choices=("sample", "product"), default="sample")
     ap.add_argument("--source-key", choices=("record", "gen"), default="record")
-    ap.add_argument("--recipe", default=None)
-    ap.add_argument("--port", default=None)
     ap.add_argument("--input-record", action="append", default=[])
     ap.add_argument("--sample-json-out", default=None)
     ap.add_argument("--input-bundle", action="append", default=[])

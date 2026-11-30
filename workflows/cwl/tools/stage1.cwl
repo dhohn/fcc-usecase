@@ -26,7 +26,6 @@ requirements:
       NCPUS: $(inputs.ncpus)
       MODEL: $(inputs.model.path)
       SAMPLES_JSON: $(inputs.samples_json.path)
-      RECIPE: $(inputs.recipe.path)
       SPEC: $(inputs.spec.path)
       SPEC_NAME: $(inputs.spec.basename)
       TOOL_CWL: $(inputs.tool_cwl.path)
@@ -49,7 +48,7 @@ arguments:
     cd "`mktemp -d "$O/.job-XXXXXX"`"
     P=$PWD/publish
     publish() { mkdir -p "$O/`dirname "$1"`"; mv "$P/$1" "$O/$1"; }
-    mkdir -p inputs "$P/stage1" Analysis/ee workflows/cwl/tools recipe
+    mkdir -p inputs "$P/stage1" Analysis/ee workflows/cwl/tools
     for d in "$@"; do
       ln -s "$d" "inputs/`basename "$d"`"
       shift
@@ -59,10 +58,9 @@ arguments:
     ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
     ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
     ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
-    ln -s "$RECIPE" recipe/ro-crate-metadata.json
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$PWD/inputs" ANA_OUTPUT_DIR="$P/stage1" ANA_INCLUDE="$ANALYSIS/functions.h" ANA_FLAVTAG_JSON="$MODEL/fccee_flavtagging_edm4hep_wc_v1.json" ANA_FLAVTAG_ONNX="$MODEL/fccee_flavtagging_edm4hep_wc_v1.onnx"
     bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis run "$ANALYSIS/stage1.py" --ncpus "$NCPUS"
-    python3 "$TOOLS/stage_out.py" --location "stage1/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step stage1 --port stage1 --kind product --name stage1-ntuples --bundle-out "$P/stage1" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param ncpus="$NCPUS" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage1.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$MODEL" "$@"
+    python3 "$TOOLS/stage_out.py" --location "stage1/" --url "$STAGE_OUT_URL" --step stage1 --kind product --name stage1-ntuples --bundle-out "$P/stage1" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param ncpus="$NCPUS" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage1.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$MODEL" "$@"
     publish "stage1"
   - bash
 
@@ -86,9 +84,6 @@ inputs:
   samples_json:
     type: File
     doc: Analysis/ee/samples.json
-  recipe:
-    type: File
-    doc: The recipe crate
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

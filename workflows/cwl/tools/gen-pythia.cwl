@@ -33,7 +33,6 @@ requirements:
       PYTHIA_SEED: $(inputs.seed)
       SAMPLES_JSON: $(inputs.samples_json.path)
       RECORDS: $(inputs.records.path)
-      RECIPE: $(inputs.recipe.path)
       SPEC: $(inputs.spec.path)
       SPEC_NAME: $(inputs.spec.basename)
       TOOL_CWL: $(inputs.tool_cwl.path)
@@ -56,7 +55,7 @@ arguments:
     cd "`mktemp -d "$O/.job-XXXXXX"`"
     P=$PWD/publish
     publish() { mkdir -p "$O/`dirname "$1"`"; mv "$P/$1" "$O/$1"; }
-    mkdir -p meta Gen/ee workflows/cwl/tools recipe
+    mkdir -p meta Gen/ee workflows/cwl/tools
     ln -s "$SAMPLES_JSON" meta/samples.json
     ln -s "$RECORDS" meta/records
     ln -s "$WHIZARD_CARD" Gen/ee/mumuH.sin
@@ -65,14 +64,13 @@ arguments:
     ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
     ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
     ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
-    ln -s "$RECIPE" recipe/ro-crate-metadata.json
     signal=`python3 "$TOOLS/samples.py" meta/samples.json signal`
     mkdir -p "$P/gen-pythia/$signal"
     ln -s "$LHE" mumuH.lhe
     ln -s "$STEERING" pythia_gen.py
     printf 'Random:setSeed = on\nRandom:seed = %s\n' "$PYTHIA_SEED" | cat "$CARD" - > mumuH_Hbb.cmd
     bash "$TOOLS/k4env.sh" "$RELEASE" k4run pythia_gen.py --IOSvc.Output="$P/gen-pythia/$signal/$signal.gen.edm4hep.root"
-    python3 "$TOOLS/stage_out.py" --location "gen-pythia/$signal/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step gen-pythia --port gen_sample --kind sample --name "$signal" --samples meta/samples.json --source-key gen --bundle-out "$P/gen-pythia/$signal" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param whizard_seed="$WHIZARD_SEED" --param pythia_seed="$PYTHIA_SEED" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Gen/ee/mumuH.sin --definition-file Gen/ee/mumuH_Hbb.cmd --definition-file Gen/ee/pythia_gen.py
+    python3 "$TOOLS/stage_out.py" --location "gen-pythia/$signal/" --url "$STAGE_OUT_URL" --step gen-pythia --kind sample --name "$signal" --samples meta/samples.json --source-key gen --bundle-out "$P/gen-pythia/$signal" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param whizard_seed="$WHIZARD_SEED" --param pythia_seed="$PYTHIA_SEED" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Gen/ee/mumuH.sin --definition-file Gen/ee/mumuH_Hbb.cmd --definition-file Gen/ee/pythia_gen.py
     publish "gen-pythia/$signal"
   - bash
 
@@ -105,9 +103,6 @@ inputs:
   records:
     type: Directory
     doc: Analysis/ee/records, the generator-level record samples.json names
-  recipe:
-    type: File
-    doc: The recipe crate
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

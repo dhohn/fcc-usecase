@@ -13,9 +13,6 @@
 # The detector configuration used by reco can only come from the detector
 # record: stage-in-detector stages the record and reco takes its outputs.
 #
-# The step ids are the step ids of the recipe crate; the recipe crate is
-# generated from this file. The `recipe` input is that crate.
-#
 # ncpus is an int: `reana-client run -p ncpus=...` overrides arrive as strings
 # and are not supported for this input (set it in the job file).
 #
@@ -63,9 +60,6 @@ inputs:
   reco_steering:
     type: File
     doc: Sim/ee/reana/delphes_reco.py
-  recipe:
-    type: File
-    doc: The recipe crate, generated from this workflow
   spec:
     type: File
     doc: The workflow file the run is submitted with, recorded as the spec
@@ -152,7 +146,6 @@ steps:
       detector_record: stage-in-detector/record
       samples_json: samples_json
       records: records
-      recipe: recipe
       spec: spec
       stage_out_url: stage_out_url
       git_commit: git_commit
@@ -173,7 +166,6 @@ steps:
       reco_samples: reco/reco_sample
       model: stage-in-model/model
       samples_json: samples_json
-      recipe: recipe
       spec: spec
       stage_out_url: stage_out_url
       git_commit: git_commit
@@ -192,7 +184,6 @@ steps:
       key4hep_release: key4hep_release
       stage1: stage1/stage1
       samples_json: samples_json
-      recipe: recipe
       spec: spec
       stage_out_url: stage_out_url
       git_commit: git_commit
@@ -212,7 +203,6 @@ steps:
       stage1: stage1/stage1
       reco_samples: reco/reco_sample
       samples_json: samples_json
-      recipe: recipe
       spec: spec
       stage_out_url: stage_out_url
       git_commit: git_commit
@@ -231,7 +221,6 @@ steps:
       key4hep_release: key4hep_release
       stage2: stage2/stage2
       samples_json: samples_json
-      recipe: recipe
       spec: spec
       stage_out_url: stage_out_url
       git_commit: git_commit

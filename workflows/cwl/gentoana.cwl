@@ -60,9 +60,6 @@ inputs:
   reco_steering:
     type: File
     doc: Sim/ee/reana/delphes_reco.py
-  recipe:
-    type: File
-    doc: The recipe crate
   spec:
     type: File
     doc: The workflow file the run is submitted with, recorded as the spec
@@ -134,7 +131,6 @@ steps:
       key4hep_release: key4hep_release
       stage_out_url: stage_out_url
       git_commit: git_commit
-      recipe: recipe
       spec: spec
       cwl_generate: cwl_generate
       cwl_gen_pythia: cwl_gen_pythia
@@ -163,7 +159,6 @@ steps:
       tools: tools
       analysis: analysis
       reco_steering: reco_steering
-      recipe: recipe
       spec: spec
       key4hep_release: key4hep_release
       ncpus: ncpus

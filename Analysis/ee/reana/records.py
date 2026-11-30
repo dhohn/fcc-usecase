@@ -26,7 +26,7 @@ WFRUN_CONTEXT = "https://w3id.org/ro/terms/workflow-run/context"
 PROFILES = ("https://w3id.org/ro/wfrun/process/0.6", "https://w3id.org/ro/wfrun/workflow/0.6")
 LICENSE = "https://spdx.org/licenses/CC-BY-SA-4.0"
 RELATION = "relationType"
-# the repository the code, specs and recipe are published in; records link to files at a commit
+# the repository the code and specs are published in; records link to files at a commit
 REPOSITORY = "https://github.com/dhohn/fcc-usecase"
 SPEC_BLOB = REPOSITORY + "/blob/"
 
@@ -419,13 +419,6 @@ def build_record(name: str, description: str, files: List[FileEntry],
             action["agent"] = a["agent"]
         graph.append(action)
         root["mentions"] = [{"@id": cid}]
-        if a.get("step_ref"):
-            # Provenance Run Crate: a ControlAction whose instrument is the recipe's step
-            graph.append({"@id": a["step_ref"], "@type": "HowToStep", "name": a["step"]})
-            graph.append({"@id": "#control-" + name, "@type": "ControlAction",
-                          "name": "Control of step %s" % a["step"],
-                          "instrument": {"@id": a["step_ref"]}, "object": {"@id": cid}})
-            root["mentions"].append({"@id": "#control-" + name})
 
     # the run terms (ContainerImage, containerImage, registry, tag) are not in the RO-Crate context
     return {"@context": [CONTEXT, WFRUN_CONTEXT] if create_action else CONTEXT, "@graph": graph}

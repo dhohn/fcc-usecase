@@ -39,10 +39,6 @@ analysis:
 reco_steering:
   class: File
   location: Sim/ee/reana/delphes_reco.py
-# The recipe crate (the one the records name the steps and ports of).
-recipe:
-  class: File
-  location: recipe/ro-crate-metadata.json
 # The workflow file the run is submitted with, recorded as the spec.
 spec:
   class: File

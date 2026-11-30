@@ -9,7 +9,7 @@
 #
 # stage_out.py reads the sample's source record through samples.json and the
 # records directory, which are linked side by side in meta/. The tools it
-# reads files from by repository path (the steering file, the recipe crate, the
+# reads files from by repository path (the steering file and the
 # spec) are linked there too, so the record names those paths and their hashes.
 cwlVersion: v1.0
 class: CommandLineTool
@@ -31,7 +31,6 @@ requirements:
       DETECTOR_RECORD: $(inputs.detector_record.path)
       SAMPLES_JSON: $(inputs.samples_json.path)
       RECORDS: $(inputs.records.path)
-      RECIPE: $(inputs.recipe.path)
       SPEC: $(inputs.spec.path)
       SPEC_NAME: $(inputs.spec.basename)
       TOOL_CWL: $(inputs.tool_cwl.path)
@@ -61,16 +60,15 @@ arguments:
       exit 1
     fi
     genfile=$1
-    mkdir -p "$P/reco/$name" meta Sim/ee/reana workflows/cwl/tools recipe
+    mkdir -p "$P/reco/$name" meta Sim/ee/reana workflows/cwl/tools
     ln -s "$SAMPLES_JSON" meta/samples.json
     ln -s "$RECORDS" meta/records
     ln -s "$STEERING" Sim/ee/reana/delphes_reco.py
     ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
     ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
     ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
-    ln -s "$RECIPE" recipe/ro-crate-metadata.json
     bash "$TOOLS/k4env.sh" "$RELEASE" k4run "$STEERING" --EventDataSvc.input="$genfile" --OutputWriter.filename="$P/reco/$name/$name.edm4hep.root" --k4SimDelphesAlg.DelphesCard="$CARD" --k4SimDelphesAlg.DelphesOutputSettings="$OUTPUT_SETTINGS"
-    python3 "$TOOLS/stage_out.py" --location "reco/$name/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step reco --port reco_sample --kind sample --name "$name" --samples meta/samples.json --bundle-out "$P/reco/$name" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --fixed-seed "Delphes RandomSeed is set in the card of the detector record" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Sim/ee/reana/delphes_reco.py --input-bundle "$GEN_SAMPLE" --input-record "$DETECTOR_RECORD"
+    python3 "$TOOLS/stage_out.py" --location "reco/$name/" --url "$STAGE_OUT_URL" --step reco --kind sample --name "$name" --samples meta/samples.json --bundle-out "$P/reco/$name" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --fixed-seed "Delphes RandomSeed is set in the card of the detector record" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Sim/ee/reana/delphes_reco.py --input-bundle "$GEN_SAMPLE" --input-record "$DETECTOR_RECORD"
     publish "reco/$name"
   - bash
 
@@ -100,9 +98,6 @@ inputs:
   records:
     type: Directory
     doc: Analysis/ee/records, the sample records samples.json names
-  recipe:
-    type: File
-    doc: The recipe crate
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

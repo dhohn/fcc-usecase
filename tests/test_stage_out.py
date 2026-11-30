@@ -252,6 +252,7 @@ def test_variant_and_identical_relation(ws, dav):
     content = _content(ws, dav)
     content["files"] = {"Gen/ee/mumuH.sin": records.sha256_file(ws / "Gen/ee/mumuH.sin")}
     content["parameters"] = {"key4hep_release": "2026-04-08"}
+    content["step"], content["inputs"] = "sim-delphes", []  # every definition is chained
     # same definition, different file bytes -> variant
     _make_original_with(ws, content, [records.FileEntry("sig.edm4hep.root", 5, "00")])
     assert run(dav) == 0
@@ -338,10 +339,7 @@ def test_put_redirect_is_reported_not_followed(ws, dav, capsys):
     assert not any("elsewhere" in p for _, p, _ in dav.requests)
 
 
-# --- per-step records: chained definitions, port checks, control action ---------------
-
-RECIPE = Path(__file__).resolve().parent.parent / "recipe" / "ro-crate-metadata.json"
-
+# --- per-step records: chained definitions --------------------------------------------
 
 def make_input(ws, name, content=None, physics=None, identifier=None):
     """An input product record written under ws/in/<name>-ro-crate-metadata.json."""
@@ -357,9 +355,7 @@ def make_input(ws, name, content=None, physics=None, identifier=None):
 
 @pytest.fixture
 def chain(ws):
-    """Recipe copy, a sample.json for sig and a gen record + gen file."""
-    (ws / "recipe").mkdir()
-    shutil.copy(RECIPE, ws / "recipe" / "ro-crate-metadata.json")
+    """A sample.json for sig and a gen record + gen file."""
     (ws / "Analysis/ee/inputs/sig.sample.json").write_text(json.dumps({"name": "sig"}))
     gen = records.build_record(
         "sig", "gen", [records.FileEntry("sig.gen.edm4hep.root", 5, "00")],
@@ -376,15 +372,15 @@ def chain(ws):
     return ws
 
 
-def step_run(dav, step="reco", port="reco_sample", kind="sample", inputs=(), bundles=(),
+def step_run(dav, step="reco", kind="sample", inputs=(), bundles=(),
              run_id="run1", url=True, extra=(), bundle=None, data="sig.edm4hep.root"):
-    """Record a bundle out/<step>/ (one data file) as the output `port` of `step`."""
+    """Record a bundle out/<step>/ (one data file) as the output of `step`."""
     d = Path(bundle or "out/" + step)
     d.mkdir(parents=True, exist_ok=True)
     (d / data).write_bytes(b"signal bytes")
     argv = ["--url", dav.url + "/store" if url else "", "--name", "sig", "--kind", kind,
             "--samples", "Analysis/ee/samples.json", "--bundle-out", str(d), "--spec", "reana.yaml",
-            "--step", step, "--port", port, "--recipe", "recipe/ro-crate-metadata.json",
+            "--step", step,
             "--image", "img:1", "--run-id", run_id, "--definition-file", "Gen/ee/mumuH.sin",
             "--param", "key4hep_release=2026-04-08"]
     for i in inputs:
@@ -424,7 +420,7 @@ def test_definition_chains_through_inputs(chain, dav):
 
 def test_gen_definition_unaffected_by_detector(chain, dav):
     d1, d2 = make_input(chain, "D1", {"detector": 1}), make_input(chain, "D2", {"detector": 2})
-    gen = dict(step="gen-pythia", port="gen_sample", data="sig.gen.edm4hep.root",
+    gen = dict(step="gen-pythia", data="sig.gen.edm4hep.root",
                extra=["--source-key", "gen"])
     ids = []
     for n, det in enumerate((d1, d2)):
@@ -439,29 +435,6 @@ def test_gen_definition_unaffected_by_detector(chain, dav):
     assert "/store/gen/sig/g0/sig.gen.edm4hep.root" in dav.bodies
 
 
-def test_unknown_step_or_port_fails(chain, dav, capsys):
-    assert step_run(dav, step="nope") == 1
-    assert "nope" in capsys.readouterr().err
-    assert step_run(dav, port="nope") == 1
-    err = capsys.readouterr().err
-    assert "reco" in err and "nope" in err and "reco_sample" in err
-    assert not (chain / "out/reco/record.json").exists()
-    assert dav.requests == []
-
-
-def test_directory_kind_output_port_refused(chain, dav, capsys):
-    # the generator never gives an output port the kind directory; a crate that did is refused
-    path = chain / "recipe" / "ro-crate-metadata.json"
-    doc = json.loads(path.read_text())
-    for e in doc["@graph"]:
-        if e["@id"] == "#port-stage1-stage1":
-            e["additionalProperty"] = [{"@id": "#bundleKind-directory"}]
-    path.write_text(json.dumps(doc))
-    assert step_run(dav, step="stage1", port="stage1", kind="product", url=False) == 1
-    err = capsys.readouterr().err
-    assert "stage1" in err and "directory" in err
-
-
 def test_record_without_upload(chain, dav, monkeypatch):
     monkeypatch.delenv("S4P_TOKEN")
     assert step_run(dav, url=False) == 0
@@ -472,17 +445,6 @@ def test_record_without_upload(chain, dav, monkeypatch):
     assert [e["@id"] for e in doc["@graph"] if e.get("@type") == "File"] == ["#sig.edm4hep.root"]
 
 
-def test_control_action_links_step(chain, dav):
-    assert step_run(dav, extra=["--git-commit", "abcdef1"]) == 0
-    doc = rec()
-    ents = {e["@id"]: e for e in doc["@graph"]}
-    ctl = [e for e in doc["@graph"] if e.get("@type") == "ControlAction"][0]
-    assert ctl["instrument"]["@id"].endswith("/abcdef1/recipe/ro-crate-metadata.json#step-reco")
-    create = [e for e in doc["@graph"] if e.get("@type") == "CreateAction"][0]
-    assert ctl["object"] == {"@id": create["@id"]}
-    assert ents[ctl["instrument"]["@id"]]["@type"] == "HowToStep"
-
-
 def test_sample_json_and_product_kind(chain, dav):
     assert step_run(dav) == 0
     meta = json.loads((chain / "out/reco/sample.json").read_text())
@@ -490,7 +452,7 @@ def test_sample_json_and_product_kind(chain, dav):
     assert meta == {"name": "sig", "role": "signal", "group": "ZH", "crossSection": 0.5,
                     "record": "fcc-tutorial:sig/run1", "definition": def_id(doc)}
     inp = make_input(chain, "R")
-    assert step_run(dav, step="stage1", port="stage1", kind="product", inputs=[inp],
+    assert step_run(dav, step="stage1", kind="product", inputs=[inp],
                     run_id="r", url=False, data="n.root", bundle="out/stage1") == 0
     pdoc = rec("out/stage1")
     assert records.dataset(pdoc)["identifier"] == "fcc-tutorial:sig/r"
@@ -619,73 +581,6 @@ def test_input_bundle_chains_definition(chain, dav):
     assert def_id(rec()) == def_id(first)
 
 
-# --- bundle outputs checked against the port kinds of a tagged recipe crate -----------
-
-DESIGN = Path(__file__).resolve().parent / "fixtures" / "recipe-reco.json"
-
-
-def bundle_run(ws, step, port, bundle, kind, name="sig"):
-    (ws / "recipe").mkdir(exist_ok=True)
-    shutil.copy(DESIGN, ws / "recipe" / "ro-crate-metadata.json")
-    argv = ["--url", "", "--name", name, "--kind", kind, "--bundle-out", str(bundle),
-            "--spec", "reana.yaml", "--step", step, "--port", port,
-            "--recipe", "recipe/ro-crate-metadata.json", "--image", "img:1", "--run-id", "r"]
-    if kind == "sample":
-        argv += ["--samples", "Analysis/ee/samples.json"]
-    return stage_out.main(argv)
-
-
-def test_bundle_port_mismatch_fails(chain, capsys):
-    d = chain / "empty"
-    d.mkdir()
-    assert bundle_run(chain, "stage1", "stage1", d, "product") == 1
-    err = capsys.readouterr().err
-    assert "stage1" in err and "data file" in err
-    assert not (d / "record.json").exists()
-
-
-def test_sample_bundle_requires_sample_json(chain, capsys):
-    d = chain / "outs"
-    d.mkdir()
-    (d / "sig.edm4hep.root").write_bytes(b"s")
-    # a sample bundle gets its sample.json from stage_out (--kind sample); recorded as
-    # another kind it would have none, and the port check refuses
-    assert bundle_run(chain, "reco", "reco_sample", d, "product") == 1
-    err = capsys.readouterr().err
-    assert "reco" in err and "reco_sample" in err and "sample.json" in err
-    assert not (d / "record.json").exists()
-    assert bundle_run(chain, "reco", "reco_sample", d, "sample") == 0
-    assert (d / "sample.json").is_file()
-
-
-def test_product_bundle_ok(chain):
-    d = chain / "outp"
-    d.mkdir()
-    (d / "a.root").write_bytes(b"a")
-    assert bundle_run(chain, "stage1", "stage1", d, "product") == 0
-    assert (d / "record.json").is_file()
-
-
-def test_unrecorded_kinds_refused(chain, capsys):
-    d = chain / "outr"
-    d.mkdir()
-    (d / "a.root").write_bytes(b"a")
-    assert bundle_run(chain, "stage-in-detector", "record", d, "product") == 1
-    err = capsys.readouterr().err
-    assert "stage-in-detector" in err and "record" in err
-    assert bundle_run(chain, "stage-in-detector", "card", d, "product") == 1
-
-
-def test_sample_port_with_sample_json_ok(chain):
-    d = chain / "outs2"
-    d.mkdir()
-    (d / "sig.edm4hep.root").write_bytes(b"s")
-    # sample.json is written by stage_out itself, so the check needs it only if kind
-    # is not sample; here the pre-existing file is not required to be valid
-    (d / "sample.json").write_text("{}")
-    assert bundle_run(chain, "reco", "reco_sample", d, "sample") == 0
-
-
 # --- review fixes: strict bundles, marker propagation, sample.json first ---------------
 
 def test_input_bundle_with_unlisted_file_fails(chain, dav, capsys):
@@ -745,11 +640,11 @@ def test_unverified_marker_reaches_stage1_like_product_via_bundle(chain, dav):
     _sample_source(chain, {"basedOnVerified": False, "basedOnNote": "assumed, not verified"})
     assert step_run(dav, run_id="r0", url=False) == 0
     reco = chain / "out/reco"
-    assert step_run(dav, step="stage1", port="stage1", kind="product", bundles=[reco],
+    assert step_run(dav, step="stage1", kind="product", bundles=[reco],
                     run_id="r1", url=False, data="n.root", bundle="out/stage1") == 0
     phys = records.physics(rec("out/stage1"))
     assert phys["basedOnVerified"] is False and phys["basedOnNote"] == "assumed, not verified"
-    assert step_run(dav, step="stage2", port="stage2", kind="product",
+    assert step_run(dav, step="stage2", kind="product",
                     bundles=[chain / "out/stage1"], run_id="r2", url=False, data="h.root",
                     bundle="out/stage2") == 0
     assert records.physics(rec("out/stage2"))["basedOnVerified"] is False
@@ -757,7 +652,7 @@ def test_unverified_marker_reaches_stage1_like_product_via_bundle(chain, dav):
 
 def test_no_marker_on_product_without_marked_inputs(chain, dav):
     assert step_run(dav, run_id="r0", url=False) == 0
-    assert step_run(dav, step="stage1", port="stage1", kind="product",
+    assert step_run(dav, step="stage1", kind="product",
                     bundles=[chain / "out/reco"], run_id="r1", url=False, data="n.root",
                     bundle="out/stage1") == 0
     assert "basedOnVerified" not in records.physics(rec("out/stage1"))
@@ -894,10 +789,10 @@ def test_detector_identity_reaches_every_product_downstream(chain, dav):
     phys = records.physics(rec("out/reco"))
     assert phys["detector"] == "XYZ" and phys["detectorDefinition"] == _det_def(chain, det)
     # stage1 (from the reco bundle) and stage2 (via stage1) carry both
-    assert step_run(dav, step="stage1", port="stage1", kind="product",
+    assert step_run(dav, step="stage1", kind="product",
                     bundles=[chain / "out/reco"], run_id="r2", url=False, data="n.root",
                     bundle="out/stage1") == 0
-    assert step_run(dav, step="stage2", port="stage2", kind="product",
+    assert step_run(dav, step="stage2", kind="product",
                     bundles=[chain / "out/stage1"], run_id="r3", url=False, data="h.root",
                     bundle="out/stage2") == 0
     for out in ("out/stage1", "out/stage2"):
@@ -915,7 +810,7 @@ def test_two_detectors_in_one_record_fail(chain, dav, capsys):
     assert step_run(dav, inputs=[a], run_id="r0", url=False, bundle="out/recoA") == 0
     assert step_run(dav, inputs=[b], run_id="r1", url=False, bundle="out/recoB") == 0
     capsys.readouterr()
-    assert step_run(dav, step="stage2", port="stage2", kind="product",
+    assert step_run(dav, step="stage2", kind="product",
                     bundles=[chain / "out/recoA", chain / "out/recoB"], run_id="r2", url=False,
                     data="h.root", bundle="out/stage2") == 1
     assert "mix detectors" in capsys.readouterr().err
