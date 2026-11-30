@@ -11,7 +11,7 @@ references:
   - type: software
     title: "LiveSoftwareTutorials: GenToAna tutorial"
     authors:
-      - name: "The FCC software team"
+      - name: "CERN and the GenToAna-Tutorial authors"
     repository-code: "https://github.com/HEP-FCC/LiveSoftwareTutorials"
     commit: f64ef1eb7133e2090c1b8f72187a8b1fac22eb8e
     license: CC-BY-SA-4.0

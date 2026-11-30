@@ -16,8 +16,8 @@ Work in progress.
 
 ## Origin
 
-This repository started from the GenToAna tutorial of the FCC software team,
-[HEP-FCC/LiveSoftwareTutorials](https://github.com/HEP-FCC/LiveSoftwareTutorials)
+This repository is adapted from the GenToAna tutorial by CERN and the GenToAna-Tutorial
+authors, [HEP-FCC/LiveSoftwareTutorials](https://github.com/HEP-FCC/LiveSoftwareTutorials)
 (commit [`f64ef1e`](https://github.com/HEP-FCC/LiveSoftwareTutorials/commit/f64ef1eb7133e2090c1b8f72187a8b1fac22eb8e)),
 copyright (c) 2026 CERN, licensed CC BY-SA 4.0. The generation, simulation and analysis
 material under `Gen/`, `Sim/` and `Analysis/` comes from it; the FCC-hh parts are kept
@@ -29,4 +29,9 @@ detector-design loop and the tracking-performance analysis. See [CITATION.cff](C
 Like the material it is adapted from, this repository is licensed under the
 [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/)
 license, see [LICENSE](LICENSE). Original material copyright (c) 2026 CERN; changes
-copyright (c) 2026 David Hohn.
+copyright (c) 2026 David Hohn. The material is provided as is, without warranties (see
+Section 5 of the license).
+
+The Delphes detector cards (`*.tcl`; their authors are named in each card's header) come
+from the [Delphes](https://github.com/delphes/delphes) project, which is distributed under
+the GNU GPL v3; the IDEA variants under `Analysis/ee/detectors/` are modified copies.
