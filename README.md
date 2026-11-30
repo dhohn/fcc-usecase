@@ -1,18 +1,42 @@
 # fcc-usecase
 
-An FCC-ee use case for record-based, reproducible workflows on REANA: the chain from
-event generation through Delphes fast simulation to analysis, described once in CWL,
-with every input and output a record (RO-Crate) and every run a Provenance Run Crate.
+An FCC-ee analysis chain (e+e- -> Z H, Z -> mu mu, H -> b b) on REANA, written in CWL, with
+every input and output a record (RO-Crate) and every run assembled into a Provenance Run
+Crate. On top of it, a detector-design loop compares the tracking performance of Delphes
+detector variants.
 
-On top of the chain sits a detector-design loop: describe a detector variant as edits to
-a baseline, submit it as one run, and compare its tracking performance (efficiency,
-impact-parameter resolution) with earlier designs, each number traceable to its records.
+## What it does
 
-Work in progress.
+- **Chain:** generator-level samples (from records) -> Delphes reconstruction (`k4run`)
+  -> `fccanalysis` stage 1, cut-variable shapes, stage 2 and plots, plus a tracking-performance
+  step. `workflows/cwl/design-from-records.cwl`, submitted with `reana-design.yaml`.
+- **Design loop:** a design file (`Analysis/ee/designs/*.json`) names a baseline detector and
+  edits to its card. `tools/design_run.py` builds the detector, submits one REANA run per
+  design, fetches the outputs into a run crate, and compares runs:
 
-- [REANA.md](REANA.md): running the chain and the design loop on REANA
-- [docs/superpowers/specs](docs/superpowers/specs): the design
-- `workflows/cwl/`: the workflow; `tools/design_run.py`: prepare, submit, fetch, compare
+  ```
+  python3 tools/design_run.py prepare Analysis/ee/designs/IDEA_B05.json
+  python3 tools/design_run.py submit IDEA_B05
+  python3 tools/design_run.py fetch IDEA_B05 results/IDEA_B05
+  python3 tools/design_run.py compare results/IDEA_nominal results/IDEA_B05 --out results/compare
+  ```
+
+  `compare` writes efficiency and d0/z0 resolution curves against pT and a table of headline
+  numbers, each labelled with its detector record.
+- **Tracking performance:** efficiency for charged generator particles (headline number:
+  pT > 1 GeV, |cos theta| < 0.7), d0/z0 resolution as the 68% half-width of the residuals in pT and
+  |cos theta| bins. Tracks are matched to particles kinematically (same charge,
+  dR < 0.01 against the truth direction at the perigee), because the reco-MC links written
+  by k4SimDelphes in Key4hep 2026-04-08 are empty.
+
+## Status
+
+Run end to end on reana.cern.ch from generator records, for the designs `IDEA_nominal` and
+`IDEA_B05`, with fetch and compare. Not run on REANA: the generation steps (WHIZARD, Pythia;
+`workflows/cwl/gentoana.cwl`). Records are marked reproducible only for runs prepared from
+a commit pushed to this repository. Details: [REANA.md](REANA.md).
+
+Tests: `uv run --no-project --python 3.9 --with pytest --with pyyaml --with rocrate --with matplotlib pytest tests`.
 
 ## Origin
 
