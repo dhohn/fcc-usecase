@@ -1,0 +1,2474 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.1/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "about": {
+        "@id": "./"
+      },
+      "conformsTo": [
+        {
+          "@id": "https://w3id.org/ro/crate/1.1"
+        },
+        {
+          "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.1"
+        }
+      ]
+    },
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "conformsTo": [
+        {
+          "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.1"
+        }
+      ],
+      "datePublished": "2026-11-27",
+      "description": "The FCC-ee GenToAna workflow (workflows/cwl/gentoana.cwl), generated from the CWL, as steps with typed input and output ports.",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/gentoana.cwl"
+        },
+        {
+          "@id": "workflows/cwl/tools/gen-whizard.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Gen/ee/mumuH.sin"
+        },
+        {
+          "@id": "workflows/cwl/tools/gen-pythia.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/samples.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        },
+        {
+          "@id": "Gen/ee/mumuH_Hbb.cmd"
+        },
+        {
+          "@id": "Gen/ee/pythia_gen.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/stage-in-detector.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_in.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/stage-in-gen.cwl"
+        },
+        {
+          "@id": "workflows/cwl/tools/reco.cwl"
+        },
+        {
+          "@id": "Sim/ee/reana/delphes_reco.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/stage-in-bundle.cwl"
+        },
+        {
+          "@id": "workflows/cwl/tools/stage1.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/functions.h"
+        },
+        {
+          "@id": "Analysis/ee/analysis/stage1.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/cut-variable-shapes.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/cut_vars.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/stage2.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/stage2.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/plots.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/plots.py"
+        },
+        {
+          "@id": "workflows/cwl/tools/tracking-perf.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/tracking_perf.py"
+        },
+        {
+          "@id": "Analysis/ee/analysis/tracking_summary.py"
+        },
+        {
+          "@id": "workflows/cwl/design.cwl"
+        },
+        {
+          "@id": "workflows/cwl/generate.cwl"
+        }
+      ],
+      "license": {
+        "@id": "https://spdx.org/licenses/CC-BY-SA-4.0"
+      },
+      "mainEntity": {
+        "@id": "workflows/cwl/gentoana.cwl"
+      },
+      "name": "FCC-ee GenToAna recipe"
+    },
+    {
+      "@id": "https://spdx.org/licenses/CC-BY-SA-4.0",
+      "@type": "CreativeWork",
+      "description": "Creative Commons Attribution-ShareAlike 4.0 International, the license of the tutorial repository",
+      "name": "CC-BY-SA-4.0"
+    },
+    {
+      "@id": "workflows/cwl/gentoana.cwl",
+      "@type": [
+        "File",
+        "SoftwareSourceCode",
+        "ComputationalWorkflow"
+      ],
+      "conformsTo": {
+        "@id": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE"
+      },
+      "connection": [
+        {
+          "@id": "#conn-gen-whizard-lhe-gen-pythia-lhe"
+        },
+        {
+          "@id": "#conn-gen-pythia-gen_sample-reco-gen_sample"
+        },
+        {
+          "@id": "#conn-stage-in-detector-card-reco-card"
+        },
+        {
+          "@id": "#conn-stage-in-detector-record-reco-detector_record"
+        },
+        {
+          "@id": "#conn-stage-in-detector-output_settings-reco-output_settings"
+        },
+        {
+          "@id": "#conn-stage-in-gen-gen_sample-reco-gen_sample"
+        },
+        {
+          "@id": "#conn-reco-reco_sample-stage1-reco_samples"
+        },
+        {
+          "@id": "#conn-stage-in-model-model-stage1-model"
+        },
+        {
+          "@id": "#conn-stage1-stage1-cut-variable-shapes-stage1"
+        },
+        {
+          "@id": "#conn-reco-reco_sample-stage2-reco_samples"
+        },
+        {
+          "@id": "#conn-stage1-stage1-stage2-stage1"
+        },
+        {
+          "@id": "#conn-stage2-stage2-plots-stage2"
+        },
+        {
+          "@id": "#conn-reco-reco_sample-tracking-perf-reco_samples"
+        }
+      ],
+      "name": "gentoana.cwl",
+      "programmingLanguage": {
+        "@id": "#cwl"
+      },
+      "step": [
+        {
+          "@id": "#step-gen-whizard"
+        },
+        {
+          "@id": "#step-gen-pythia"
+        },
+        {
+          "@id": "#step-stage-in-detector"
+        },
+        {
+          "@id": "#step-stage-in-gen"
+        },
+        {
+          "@id": "#step-reco"
+        },
+        {
+          "@id": "#step-stage-in-model"
+        },
+        {
+          "@id": "#step-stage1"
+        },
+        {
+          "@id": "#step-cut-variable-shapes"
+        },
+        {
+          "@id": "#step-stage2"
+        },
+        {
+          "@id": "#step-plots"
+        },
+        {
+          "@id": "#step-tracking-perf"
+        }
+      ]
+    },
+    {
+      "@id": "#cwl",
+      "@type": "ComputerLanguage",
+      "name": "Common Workflow Language",
+      "url": "https://www.commonwl.org/",
+      "version": "v1.0"
+    },
+    {
+      "@id": "#step-gen-whizard",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/gen-whizard.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Gen/ee/mumuH.sin"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-gen-whizard-card"
+        },
+        {
+          "@id": "#port-gen-whizard-key4hep_release"
+        },
+        {
+          "@id": "#port-gen-whizard-seed"
+        },
+        {
+          "@id": "#port-gen-whizard-tools"
+        }
+      ],
+      "name": "gen-whizard",
+      "output": [
+        {
+          "@id": "#port-gen-whizard-lhe"
+        },
+        {
+          "@id": "#port-gen-whizard-log"
+        }
+      ],
+      "position": 1
+    },
+    {
+      "@id": "#step-gen-pythia",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/gen-pythia.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/samples.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        },
+        {
+          "@id": "Gen/ee/mumuH.sin"
+        },
+        {
+          "@id": "Gen/ee/mumuH_Hbb.cmd"
+        },
+        {
+          "@id": "Gen/ee/pythia_gen.py"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-gen-pythia-card"
+        },
+        {
+          "@id": "#port-gen-pythia-git_commit"
+        },
+        {
+          "@id": "#port-gen-pythia-key4hep_release"
+        },
+        {
+          "@id": "#port-gen-pythia-lhe"
+        },
+        {
+          "@id": "#port-gen-pythia-recipe"
+        },
+        {
+          "@id": "#port-gen-pythia-records"
+        },
+        {
+          "@id": "#port-gen-pythia-samples_json"
+        },
+        {
+          "@id": "#port-gen-pythia-seed"
+        },
+        {
+          "@id": "#port-gen-pythia-spec"
+        },
+        {
+          "@id": "#port-gen-pythia-stage_out_url"
+        },
+        {
+          "@id": "#port-gen-pythia-steering"
+        },
+        {
+          "@id": "#port-gen-pythia-tool_cwl"
+        },
+        {
+          "@id": "#port-gen-pythia-tools"
+        },
+        {
+          "@id": "#port-gen-pythia-whizard_card"
+        },
+        {
+          "@id": "#port-gen-pythia-whizard_seed"
+        },
+        {
+          "@id": "#port-gen-pythia-workflow_cwl"
+        }
+      ],
+      "name": "gen-pythia",
+      "output": [
+        {
+          "@id": "#port-gen-pythia-gen_sample"
+        }
+      ],
+      "position": 2
+    },
+    {
+      "@id": "#step-stage-in-detector",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/stage-in-detector.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_in.py"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-stage-in-detector-detector"
+        },
+        {
+          "@id": "#port-stage-in-detector-tools"
+        }
+      ],
+      "name": "stage-in-detector",
+      "output": [
+        {
+          "@id": "#port-stage-in-detector-card"
+        },
+        {
+          "@id": "#port-stage-in-detector-output_settings"
+        },
+        {
+          "@id": "#port-stage-in-detector-record"
+        }
+      ],
+      "position": 3
+    },
+    {
+      "@id": "#step-stage-in-gen",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/stage-in-gen.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/samples.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_in.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-stage-in-gen-record"
+        },
+        {
+          "@id": "#port-stage-in-gen-records"
+        },
+        {
+          "@id": "#port-stage-in-gen-samples_json"
+        },
+        {
+          "@id": "#port-stage-in-gen-tools"
+        }
+      ],
+      "name": "stage-in-gen",
+      "output": [
+        {
+          "@id": "#port-stage-in-gen-gen_sample"
+        }
+      ],
+      "position": 4
+    },
+    {
+      "@id": "#step-reco",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/reco.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        },
+        {
+          "@id": "Sim/ee/reana/delphes_reco.py"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-reco-card"
+        },
+        {
+          "@id": "#port-reco-detector_record"
+        },
+        {
+          "@id": "#port-reco-gen_sample"
+        },
+        {
+          "@id": "#port-reco-git_commit"
+        },
+        {
+          "@id": "#port-reco-key4hep_release"
+        },
+        {
+          "@id": "#port-reco-output_settings"
+        },
+        {
+          "@id": "#port-reco-recipe"
+        },
+        {
+          "@id": "#port-reco-records"
+        },
+        {
+          "@id": "#port-reco-samples_json"
+        },
+        {
+          "@id": "#port-reco-spec"
+        },
+        {
+          "@id": "#port-reco-stage_out_url"
+        },
+        {
+          "@id": "#port-reco-steering"
+        },
+        {
+          "@id": "#port-reco-tool_cwl"
+        },
+        {
+          "@id": "#port-reco-tools"
+        },
+        {
+          "@id": "#port-reco-workflow_cwl"
+        }
+      ],
+      "name": "reco",
+      "output": [
+        {
+          "@id": "#port-reco-reco_sample"
+        }
+      ],
+      "position": 5
+    },
+    {
+      "@id": "#step-stage-in-model",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/stage-in-bundle.cwl"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_in.py"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-stage-in-model-record"
+        },
+        {
+          "@id": "#port-stage-in-model-tools"
+        }
+      ],
+      "name": "stage-in-model",
+      "output": [
+        {
+          "@id": "#port-stage-in-model-model"
+        }
+      ],
+      "position": 6
+    },
+    {
+      "@id": "#step-stage1",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/stage1.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/functions.h"
+        },
+        {
+          "@id": "Analysis/ee/analysis/stage1.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-stage1-analysis"
+        },
+        {
+          "@id": "#port-stage1-git_commit"
+        },
+        {
+          "@id": "#port-stage1-key4hep_release"
+        },
+        {
+          "@id": "#port-stage1-model"
+        },
+        {
+          "@id": "#port-stage1-ncpus"
+        },
+        {
+          "@id": "#port-stage1-recipe"
+        },
+        {
+          "@id": "#port-stage1-reco_samples"
+        },
+        {
+          "@id": "#port-stage1-samples_json"
+        },
+        {
+          "@id": "#port-stage1-spec"
+        },
+        {
+          "@id": "#port-stage1-stage_out_url"
+        },
+        {
+          "@id": "#port-stage1-tool_cwl"
+        },
+        {
+          "@id": "#port-stage1-tools"
+        },
+        {
+          "@id": "#port-stage1-workflow_cwl"
+        }
+      ],
+      "name": "stage1",
+      "output": [
+        {
+          "@id": "#port-stage1-stage1"
+        }
+      ],
+      "position": 7
+    },
+    {
+      "@id": "#step-cut-variable-shapes",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/cut-variable-shapes.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/cut_vars.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-cut-variable-shapes-analysis"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-git_commit"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-key4hep_release"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-recipe"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-samples_json"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-spec"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-stage1"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-stage_out_url"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-tool_cwl"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-tools"
+        },
+        {
+          "@id": "#port-cut-variable-shapes-workflow_cwl"
+        }
+      ],
+      "name": "cut-variable-shapes",
+      "output": [
+        {
+          "@id": "#port-cut-variable-shapes-shapes"
+        }
+      ],
+      "position": 8
+    },
+    {
+      "@id": "#step-stage2",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/stage2.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/functions.h"
+        },
+        {
+          "@id": "Analysis/ee/analysis/stage2.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-stage2-analysis"
+        },
+        {
+          "@id": "#port-stage2-git_commit"
+        },
+        {
+          "@id": "#port-stage2-key4hep_release"
+        },
+        {
+          "@id": "#port-stage2-recipe"
+        },
+        {
+          "@id": "#port-stage2-reco_samples"
+        },
+        {
+          "@id": "#port-stage2-samples_json"
+        },
+        {
+          "@id": "#port-stage2-spec"
+        },
+        {
+          "@id": "#port-stage2-stage1"
+        },
+        {
+          "@id": "#port-stage2-stage_out_url"
+        },
+        {
+          "@id": "#port-stage2-tool_cwl"
+        },
+        {
+          "@id": "#port-stage2-tools"
+        },
+        {
+          "@id": "#port-stage2-workflow_cwl"
+        }
+      ],
+      "name": "stage2",
+      "output": [
+        {
+          "@id": "#port-stage2-stage2"
+        }
+      ],
+      "position": 9
+    },
+    {
+      "@id": "#step-plots",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/plots.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/plots.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-plots-analysis"
+        },
+        {
+          "@id": "#port-plots-git_commit"
+        },
+        {
+          "@id": "#port-plots-key4hep_release"
+        },
+        {
+          "@id": "#port-plots-recipe"
+        },
+        {
+          "@id": "#port-plots-samples_json"
+        },
+        {
+          "@id": "#port-plots-spec"
+        },
+        {
+          "@id": "#port-plots-stage2"
+        },
+        {
+          "@id": "#port-plots-stage_out_url"
+        },
+        {
+          "@id": "#port-plots-tool_cwl"
+        },
+        {
+          "@id": "#port-plots-tools"
+        },
+        {
+          "@id": "#port-plots-workflow_cwl"
+        }
+      ],
+      "name": "plots",
+      "output": [
+        {
+          "@id": "#port-plots-plots"
+        }
+      ],
+      "position": 10
+    },
+    {
+      "@id": "#step-tracking-perf",
+      "@type": "HowToStep",
+      "hasPart": [
+        {
+          "@id": "workflows/cwl/tools/tracking-perf.cwl"
+        },
+        {
+          "@id": "Analysis/ee/analysis/tracking_perf.py"
+        },
+        {
+          "@id": "Analysis/ee/analysis/tracking_summary.py"
+        },
+        {
+          "@id": "Analysis/ee/reana/k4env.sh"
+        },
+        {
+          "@id": "Analysis/ee/reana/stage_out.py"
+        },
+        {
+          "@id": "Analysis/ee/samples.json"
+        }
+      ],
+      "input": [
+        {
+          "@id": "#port-tracking-perf-analysis"
+        },
+        {
+          "@id": "#port-tracking-perf-git_commit"
+        },
+        {
+          "@id": "#port-tracking-perf-key4hep_release"
+        },
+        {
+          "@id": "#port-tracking-perf-recipe"
+        },
+        {
+          "@id": "#port-tracking-perf-reco_samples"
+        },
+        {
+          "@id": "#port-tracking-perf-samples_json"
+        },
+        {
+          "@id": "#port-tracking-perf-spec"
+        },
+        {
+          "@id": "#port-tracking-perf-stage_out_url"
+        },
+        {
+          "@id": "#port-tracking-perf-tool_cwl"
+        },
+        {
+          "@id": "#port-tracking-perf-tools"
+        },
+        {
+          "@id": "#port-tracking-perf-workflow_cwl"
+        }
+      ],
+      "name": "tracking-perf",
+      "output": [
+        {
+          "@id": "#port-tracking-perf-tracking"
+        }
+      ],
+      "position": 11
+    },
+    {
+      "@id": "#port-gen-whizard-card",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "card"
+    },
+    {
+      "@id": "#port-gen-whizard-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-gen-whizard-seed",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Integer",
+      "name": "seed"
+    },
+    {
+      "@id": "#port-gen-whizard-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-gen-whizard-lhe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "lhe"
+    },
+    {
+      "@id": "#port-gen-whizard-log",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "log"
+    },
+    {
+      "@id": "#port-gen-pythia-card",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "card"
+    },
+    {
+      "@id": "#port-gen-pythia-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-gen-pythia-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-gen-pythia-lhe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "lhe"
+    },
+    {
+      "@id": "#port-gen-pythia-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-gen-pythia-records",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "records"
+    },
+    {
+      "@id": "#port-gen-pythia-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-gen-pythia-seed",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Integer",
+      "name": "seed"
+    },
+    {
+      "@id": "#port-gen-pythia-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-gen-pythia-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-gen-pythia-steering",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "steering"
+    },
+    {
+      "@id": "#port-gen-pythia-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-gen-pythia-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-gen-pythia-whizard_card",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "whizard_card"
+    },
+    {
+      "@id": "#port-gen-pythia-whizard_seed",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Integer",
+      "name": "whizard_seed"
+    },
+    {
+      "@id": "#port-gen-pythia-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-gen-pythia-gen_sample",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "gen_sample"
+    },
+    {
+      "@id": "#port-stage-in-detector-detector",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "detector"
+    },
+    {
+      "@id": "#port-stage-in-detector-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-stage-in-detector-card",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "card"
+    },
+    {
+      "@id": "#port-stage-in-detector-output_settings",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "output_settings"
+    },
+    {
+      "@id": "#port-stage-in-detector-record",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-record"
+        }
+      ],
+      "additionalType": "File",
+      "name": "record"
+    },
+    {
+      "@id": "#port-stage-in-gen-record",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-record"
+        }
+      ],
+      "additionalType": "File",
+      "name": "record"
+    },
+    {
+      "@id": "#port-stage-in-gen-records",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "records"
+    },
+    {
+      "@id": "#port-stage-in-gen-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-stage-in-gen-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-stage-in-gen-gen_sample",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "gen_sample"
+    },
+    {
+      "@id": "#port-reco-card",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "card"
+    },
+    {
+      "@id": "#port-reco-detector_record",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-record"
+        }
+      ],
+      "additionalType": "File",
+      "name": "detector_record"
+    },
+    {
+      "@id": "#port-reco-gen_sample",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "gen_sample"
+    },
+    {
+      "@id": "#port-reco-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-reco-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-reco-output_settings",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "output_settings"
+    },
+    {
+      "@id": "#port-reco-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-reco-records",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "records"
+    },
+    {
+      "@id": "#port-reco-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-reco-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-reco-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-reco-steering",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "steering"
+    },
+    {
+      "@id": "#port-reco-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-reco-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-reco-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-reco-reco_sample",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "reco_sample"
+    },
+    {
+      "@id": "#port-stage-in-model-record",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-record"
+        }
+      ],
+      "additionalType": "File",
+      "name": "record"
+    },
+    {
+      "@id": "#port-stage-in-model-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-stage-in-model-model",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "model"
+    },
+    {
+      "@id": "#port-stage1-analysis",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "analysis"
+    },
+    {
+      "@id": "#port-stage1-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-stage1-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-stage1-model",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "model"
+    },
+    {
+      "@id": "#port-stage1-ncpus",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Integer",
+      "name": "ncpus"
+    },
+    {
+      "@id": "#port-stage1-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-stage1-reco_samples",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "reco_samples"
+    },
+    {
+      "@id": "#port-stage1-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-stage1-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-stage1-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-stage1-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-stage1-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-stage1-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-stage1-stage1",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "stage1"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-analysis",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "analysis"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-stage1",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "stage1"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-cut-variable-shapes-shapes",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "shapes"
+    },
+    {
+      "@id": "#port-stage2-analysis",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "analysis"
+    },
+    {
+      "@id": "#port-stage2-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-stage2-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-stage2-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-stage2-reco_samples",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "reco_samples"
+    },
+    {
+      "@id": "#port-stage2-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-stage2-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-stage2-stage1",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "stage1"
+    },
+    {
+      "@id": "#port-stage2-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-stage2-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-stage2-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-stage2-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-stage2-stage2",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "stage2"
+    },
+    {
+      "@id": "#port-plots-analysis",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "analysis"
+    },
+    {
+      "@id": "#port-plots-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-plots-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-plots-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-plots-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-plots-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-plots-stage2",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "stage2"
+    },
+    {
+      "@id": "#port-plots-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-plots-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-plots-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-plots-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-plots-plots",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "plots"
+    },
+    {
+      "@id": "#port-tracking-perf-analysis",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "analysis"
+    },
+    {
+      "@id": "#port-tracking-perf-git_commit",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "git_commit"
+    },
+    {
+      "@id": "#port-tracking-perf-key4hep_release",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "key4hep_release"
+    },
+    {
+      "@id": "#port-tracking-perf-recipe",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "recipe"
+    },
+    {
+      "@id": "#port-tracking-perf-reco_samples",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-sample"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "reco_samples"
+    },
+    {
+      "@id": "#port-tracking-perf-samples_json",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "samples_json"
+    },
+    {
+      "@id": "#port-tracking-perf-spec",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "spec"
+    },
+    {
+      "@id": "#port-tracking-perf-stage_out_url",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-parameter"
+        }
+      ],
+      "additionalType": "Text",
+      "name": "stage_out_url"
+    },
+    {
+      "@id": "#port-tracking-perf-tool_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "tool_cwl"
+    },
+    {
+      "@id": "#port-tracking-perf-tools",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-directory"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tools"
+    },
+    {
+      "@id": "#port-tracking-perf-workflow_cwl",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-file"
+        }
+      ],
+      "additionalType": "File",
+      "name": "workflow_cwl"
+    },
+    {
+      "@id": "#port-tracking-perf-tracking",
+      "@type": "FormalParameter",
+      "additionalProperty": [
+        {
+          "@id": "#bundleKind-product"
+        }
+      ],
+      "additionalType": "Dataset",
+      "name": "tracking"
+    },
+    {
+      "@id": "#conn-gen-whizard-lhe-gen-pythia-lhe",
+      "@type": "ParameterConnection",
+      "name": "gen-whizard-lhe -> gen-pythia-lhe",
+      "sourceParameter": {
+        "@id": "#port-gen-whizard-lhe"
+      },
+      "targetParameter": {
+        "@id": "#port-gen-pythia-lhe"
+      }
+    },
+    {
+      "@id": "#conn-gen-pythia-gen_sample-reco-gen_sample",
+      "@type": "ParameterConnection",
+      "name": "gen-pythia-gen_sample -> reco-gen_sample",
+      "sourceParameter": {
+        "@id": "#port-gen-pythia-gen_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-gen_sample"
+      }
+    },
+    {
+      "@id": "#conn-stage-in-detector-card-reco-card",
+      "@type": "ParameterConnection",
+      "name": "stage-in-detector-card -> reco-card",
+      "sourceParameter": {
+        "@id": "#port-stage-in-detector-card"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-card"
+      }
+    },
+    {
+      "@id": "#conn-stage-in-detector-record-reco-detector_record",
+      "@type": "ParameterConnection",
+      "name": "stage-in-detector-record -> reco-detector_record",
+      "sourceParameter": {
+        "@id": "#port-stage-in-detector-record"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-detector_record"
+      }
+    },
+    {
+      "@id": "#conn-stage-in-detector-output_settings-reco-output_settings",
+      "@type": "ParameterConnection",
+      "name": "stage-in-detector-output_settings -> reco-output_settings",
+      "sourceParameter": {
+        "@id": "#port-stage-in-detector-output_settings"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-output_settings"
+      }
+    },
+    {
+      "@id": "#conn-stage-in-gen-gen_sample-reco-gen_sample",
+      "@type": "ParameterConnection",
+      "name": "stage-in-gen-gen_sample -> reco-gen_sample",
+      "sourceParameter": {
+        "@id": "#port-stage-in-gen-gen_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-gen_sample"
+      }
+    },
+    {
+      "@id": "#conn-reco-reco_sample-stage1-reco_samples",
+      "@type": "ParameterConnection",
+      "name": "reco-reco_sample -> stage1-reco_samples",
+      "sourceParameter": {
+        "@id": "#port-reco-reco_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-stage1-reco_samples"
+      }
+    },
+    {
+      "@id": "#conn-stage-in-model-model-stage1-model",
+      "@type": "ParameterConnection",
+      "name": "stage-in-model-model -> stage1-model",
+      "sourceParameter": {
+        "@id": "#port-stage-in-model-model"
+      },
+      "targetParameter": {
+        "@id": "#port-stage1-model"
+      }
+    },
+    {
+      "@id": "#conn-stage1-stage1-cut-variable-shapes-stage1",
+      "@type": "ParameterConnection",
+      "name": "stage1-stage1 -> cut-variable-shapes-stage1",
+      "sourceParameter": {
+        "@id": "#port-stage1-stage1"
+      },
+      "targetParameter": {
+        "@id": "#port-cut-variable-shapes-stage1"
+      }
+    },
+    {
+      "@id": "#conn-reco-reco_sample-stage2-reco_samples",
+      "@type": "ParameterConnection",
+      "name": "reco-reco_sample -> stage2-reco_samples",
+      "sourceParameter": {
+        "@id": "#port-reco-reco_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-stage2-reco_samples"
+      }
+    },
+    {
+      "@id": "#conn-stage1-stage1-stage2-stage1",
+      "@type": "ParameterConnection",
+      "name": "stage1-stage1 -> stage2-stage1",
+      "sourceParameter": {
+        "@id": "#port-stage1-stage1"
+      },
+      "targetParameter": {
+        "@id": "#port-stage2-stage1"
+      }
+    },
+    {
+      "@id": "#conn-stage2-stage2-plots-stage2",
+      "@type": "ParameterConnection",
+      "name": "stage2-stage2 -> plots-stage2",
+      "sourceParameter": {
+        "@id": "#port-stage2-stage2"
+      },
+      "targetParameter": {
+        "@id": "#port-plots-stage2"
+      }
+    },
+    {
+      "@id": "#conn-reco-reco_sample-tracking-perf-reco_samples",
+      "@type": "ParameterConnection",
+      "name": "reco-reco_sample -> tracking-perf-reco_samples",
+      "sourceParameter": {
+        "@id": "#port-reco-reco_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-tracking-perf-reco_samples"
+      }
+    },
+    {
+      "@id": "#bundleKind-directory",
+      "@type": "PropertyValue",
+      "name": "bundleKind",
+      "value": "directory"
+    },
+    {
+      "@id": "#bundleKind-file",
+      "@type": "PropertyValue",
+      "name": "bundleKind",
+      "value": "file"
+    },
+    {
+      "@id": "#bundleKind-parameter",
+      "@type": "PropertyValue",
+      "name": "bundleKind",
+      "value": "parameter"
+    },
+    {
+      "@id": "#bundleKind-product",
+      "@type": "PropertyValue",
+      "name": "bundleKind",
+      "value": "product"
+    },
+    {
+      "@id": "#bundleKind-record",
+      "@type": "PropertyValue",
+      "name": "bundleKind",
+      "value": "record"
+    },
+    {
+      "@id": "#bundleKind-sample",
+      "@type": "PropertyValue",
+      "name": "bundleKind",
+      "value": "sample"
+    },
+    {
+      "@id": "workflows/cwl/tools/gen-whizard.cwl",
+      "@type": "File",
+      "name": "gen-whizard.cwl"
+    },
+    {
+      "@id": "Analysis/ee/reana/k4env.sh",
+      "@type": "File",
+      "name": "k4env.sh"
+    },
+    {
+      "@id": "Gen/ee/mumuH.sin",
+      "@type": "File",
+      "name": "mumuH.sin"
+    },
+    {
+      "@id": "workflows/cwl/tools/gen-pythia.cwl",
+      "@type": "File",
+      "name": "gen-pythia.cwl"
+    },
+    {
+      "@id": "Analysis/ee/reana/samples.py",
+      "@type": "File",
+      "name": "samples.py"
+    },
+    {
+      "@id": "Analysis/ee/reana/stage_out.py",
+      "@type": "File",
+      "name": "stage_out.py"
+    },
+    {
+      "@id": "Analysis/ee/samples.json",
+      "@type": "File",
+      "name": "samples.json"
+    },
+    {
+      "@id": "Gen/ee/mumuH_Hbb.cmd",
+      "@type": "File",
+      "name": "mumuH_Hbb.cmd"
+    },
+    {
+      "@id": "Gen/ee/pythia_gen.py",
+      "@type": "File",
+      "name": "pythia_gen.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/stage-in-detector.cwl",
+      "@type": "File",
+      "name": "stage-in-detector.cwl"
+    },
+    {
+      "@id": "Analysis/ee/reana/stage_in.py",
+      "@type": "File",
+      "name": "stage_in.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/stage-in-gen.cwl",
+      "@type": "File",
+      "name": "stage-in-gen.cwl"
+    },
+    {
+      "@id": "workflows/cwl/tools/reco.cwl",
+      "@type": "File",
+      "name": "reco.cwl"
+    },
+    {
+      "@id": "Sim/ee/reana/delphes_reco.py",
+      "@type": "File",
+      "name": "delphes_reco.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/stage-in-bundle.cwl",
+      "@type": "File",
+      "name": "stage-in-bundle.cwl"
+    },
+    {
+      "@id": "workflows/cwl/tools/stage1.cwl",
+      "@type": "File",
+      "name": "stage1.cwl"
+    },
+    {
+      "@id": "Analysis/ee/analysis/functions.h",
+      "@type": "File",
+      "name": "functions.h"
+    },
+    {
+      "@id": "Analysis/ee/analysis/stage1.py",
+      "@type": "File",
+      "name": "stage1.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/cut-variable-shapes.cwl",
+      "@type": "File",
+      "name": "cut-variable-shapes.cwl"
+    },
+    {
+      "@id": "Analysis/ee/analysis/cut_vars.py",
+      "@type": "File",
+      "name": "cut_vars.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/stage2.cwl",
+      "@type": "File",
+      "name": "stage2.cwl"
+    },
+    {
+      "@id": "Analysis/ee/analysis/stage2.py",
+      "@type": "File",
+      "name": "stage2.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/plots.cwl",
+      "@type": "File",
+      "name": "plots.cwl"
+    },
+    {
+      "@id": "Analysis/ee/analysis/plots.py",
+      "@type": "File",
+      "name": "plots.py"
+    },
+    {
+      "@id": "workflows/cwl/tools/tracking-perf.cwl",
+      "@type": "File",
+      "name": "tracking-perf.cwl"
+    },
+    {
+      "@id": "Analysis/ee/analysis/tracking_perf.py",
+      "@type": "File",
+      "name": "tracking_perf.py"
+    },
+    {
+      "@id": "Analysis/ee/analysis/tracking_summary.py",
+      "@type": "File",
+      "name": "tracking_summary.py"
+    },
+    {
+      "@id": "workflows/cwl/design.cwl",
+      "@type": "File",
+      "name": "design.cwl"
+    },
+    {
+      "@id": "workflows/cwl/generate.cwl",
+      "@type": "File",
+      "name": "generate.cwl"
+    },
+    {
+      "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.1",
+      "@type": [
+        "CreativeWork",
+        "http://www.w3.org/ns/dx/prof/Profile"
+      ],
+      "name": "Workflow RO-Crate Profile",
+      "version": "1.1"
+    },
+    {
+      "@id": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE",
+      "@type": [
+        "CreativeWork",
+        "http://www.w3.org/ns/dx/prof/Profile"
+      ],
+      "name": "Bioschemas ComputationalWorkflow profile",
+      "version": "1.0-RELEASE"
+    }
+  ]
+}

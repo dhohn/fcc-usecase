@@ -1,0 +1,93 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:detector/IDEA_nominal"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:detector/IDEA_nominal",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:detector/IDEA_nominal",
+      "name": "IDEA_nominal",
+      "description": "The IDEA detector unchanged: the reference design for comparisons.",
+      "additionalProperty": [
+        {
+          "@id": "#IDEA_nominal-detector"
+        },
+        {
+          "@id": "#IDEA_nominal-baseline"
+        },
+        {
+          "@id": "#IDEA_nominal-edits"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "./delphes_card.tcl"
+        },
+        {
+          "@id": "./output_settings.tcl"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/IDEA_nominal-861ef8547628"
+      }
+    },
+    {
+      "@id": "./delphes_card.tcl",
+      "@type": "File",
+      "name": "delphes_card.tcl",
+      "contentSize": "30239",
+      "sha256": "5ab710aeb0844688e5068a78c31a2b3b518d8d7e556f7f1cbfbf3bbe66f499ae"
+    },
+    {
+      "@id": "./output_settings.tcl",
+      "@type": "File",
+      "name": "output_settings.tcl",
+      "contentSize": "489",
+      "sha256": "92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "./"
+    },
+    {
+      "@id": "#IDEA_nominal-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA_nominal"
+    },
+    {
+      "@id": "#IDEA_nominal-baseline",
+      "@type": "PropertyValue",
+      "name": "baseline",
+      "value": "fcc-tutorial:detector/IDEA"
+    },
+    {
+      "@id": "#IDEA_nominal-edits",
+      "@type": "PropertyValue",
+      "name": "edits",
+      "value": []
+    },
+    {
+      "@id": "fcc-tutorial:def/IDEA_nominal-861ef8547628",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/IDEA_nominal-861ef8547628",
+      "name": "Definition of IDEA_nominal",
+      "text": "{\"files\":{\"delphes_card.tcl\":\"5ab710aeb0844688e5068a78c31a2b3b518d8d7e556f7f1cbfbf3bbe66f499ae\",\"output_settings.tcl\":\"92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d\"},\"level\":\"detector\"}"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "IDEA_removedInnerVTXLayer",
+  "baseline": "Analysis/ee/detectors/IDEA",
+  "description": "IDEA detector variant removedInnerVTXLayer (innermost vertex layer removed)",
+  "edits": [
+    {"geometry": {"label": "VTXLOW", "index": 0}, "remove": true}
+  ]
+}

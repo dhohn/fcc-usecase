@@ -1,0 +1,76 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240",
+      "name": "p8_ee_ZZ_mumu_ecm240",
+      "description": "Generator-level sample from the tutorial area https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/p8_ee_ZZ_mumu_ecm240/. Its cross section is not recorded.",
+      "additionalProperty": [
+        {
+          "@id": "#p8_ee_ZZ_mumu_ecm240-ecm"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumu_ecm240-numberOfEvents"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/p8_ee_ZZ_mumu_ecm240/p8_ee_ZZ_mumu_ecm240.edm4hep.root"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/p8_ee_ZZ_mumu_ecm240-8e5a06592b7d"
+      }
+    },
+    {
+      "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/p8_ee_ZZ_mumu_ecm240/p8_ee_ZZ_mumu_ecm240.edm4hep.root",
+      "@type": "File",
+      "name": "p8_ee_ZZ_mumu_ecm240.edm4hep.root",
+      "contentSize": "81048403",
+      "sha256": "2738b8570e17aa648e90b5aba21d10edee596149af50c0784adbcc4a8a9ff626"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/p8_ee_ZZ_mumu_ecm240/"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumu_ecm240-ecm",
+      "@type": "PropertyValue",
+      "name": "ecm",
+      "value": 240,
+      "unitText": "GeV",
+      "unitCode": "http://qudt.org/vocab/unit/GigaEV"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumu_ecm240-numberOfEvents",
+      "@type": "PropertyValue",
+      "name": "numberOfEvents",
+      "value": 10000
+    },
+    {
+      "@id": "fcc-tutorial:def/p8_ee_ZZ_mumu_ecm240-8e5a06592b7d",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/p8_ee_ZZ_mumu_ecm240-8e5a06592b7d",
+      "name": "Definition of p8_ee_ZZ_mumu_ecm240",
+      "text": "{\"ecm\":240,\"level\":\"generator\",\"reaction\":\"E+ E- --> Z0 Z0, Z0 --> MU+ MU-\"}"
+    }
+  ]
+}

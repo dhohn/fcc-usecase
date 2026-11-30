@@ -1,0 +1,150 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:p8_ee_WW_mumu_ecm240"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:p8_ee_WW_mumu_ecm240",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:p8_ee_WW_mumu_ecm240",
+      "name": "p8_ee_WW_mumu_ecm240",
+      "description": "FCC central production (winter2023, IDEA Delphes), downloaded from the tutorial area https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_WW_mumu_ecm240/. ",
+      "additionalProperty": [
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-crossSection"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-ecm"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-detector"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-numberOfEvents"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-kfactor"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-matchingEfficiency"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-reaction"
+        },
+        {
+          "@id": "#p8_ee_WW_mumu_ecm240-finalStatePdgIds"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_WW_mumu_ecm240/p8_ee_WW_mumu_ecm240.edm4hep.root"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/p8_ee_WW_mumu_ecm240-bc4091563979"
+      },
+      "keywords": [
+        "https://physh.org/concepts/4e212348-481b-40ed-a4c8-b7cf31405640",
+        "https://physh.org/concepts/14a9ce15-69d4-43cb-838c-cd132236246f"
+      ],
+      "isBasedOn": [
+        {
+          "@id": "fcc-tutorial:gen/p8_ee_WW_mumu_ecm240"
+        }
+      ]
+    },
+    {
+      "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_WW_mumu_ecm240/p8_ee_WW_mumu_ecm240.edm4hep.root",
+      "@type": "File",
+      "name": "p8_ee_WW_mumu_ecm240.edm4hep.root",
+      "contentSize": "19460963",
+      "sha256": "6d9bbaede93c4198f79b75e6c27ed5505fbc6049937be79133b5831f45d6e4ae"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_WW_mumu_ecm240/"
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-crossSection",
+      "@type": "PropertyValue",
+      "name": "crossSection",
+      "value": 0.25792,
+      "unitText": "pb"
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-ecm",
+      "@type": "PropertyValue",
+      "name": "ecm",
+      "value": 240,
+      "unitText": "GeV",
+      "unitCode": "http://qudt.org/vocab/unit/GigaEV"
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA (Delphes, winter2023)"
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-numberOfEvents",
+      "@type": "PropertyValue",
+      "name": "numberOfEvents",
+      "value": 10000
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-kfactor",
+      "@type": "PropertyValue",
+      "name": "kfactor",
+      "value": 1.0
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-matchingEfficiency",
+      "@type": "PropertyValue",
+      "name": "matchingEfficiency",
+      "value": 1.0
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-reaction",
+      "@type": "PropertyValue",
+      "name": "reaction",
+      "value": "E+ E- --> W+ W-, W+ --> MU+ NU_MU, W- --> MU- NU_MUBAR"
+    },
+    {
+      "@id": "#p8_ee_WW_mumu_ecm240-finalStatePdgIds",
+      "@type": "PropertyValue",
+      "name": "finalStatePdgIds",
+      "value": [
+        13,
+        -13,
+        14,
+        -14
+      ]
+    },
+    {
+      "@id": "fcc-tutorial:def/p8_ee_WW_mumu_ecm240-bc4091563979",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/p8_ee_WW_mumu_ecm240-bc4091563979",
+      "name": "Definition of p8_ee_WW_mumu_ecm240",
+      "text": "{\"detector\":\"IDEA (Delphes, winter2023)\",\"ecm\":240,\"reaction\":\"E+ E- --> W+ W-, W+ --> MU+ NU_MU, W- --> MU- NU_MUBAR\"}"
+    },
+    {
+      "@id": "fcc-tutorial:gen/p8_ee_WW_mumu_ecm240",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:gen/p8_ee_WW_mumu_ecm240"
+    }
+  ]
+}

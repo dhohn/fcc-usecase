@@ -1,0 +1,23 @@
+{
+  "name": "IDEA_allMuons",
+  "baseline": "Analysis/ee/detectors/IDEA",
+  "description": "IDEA detector variant allMuons (also writes the unfiltered muon collection MuonRaw)",
+  "edits": [
+    {
+      "replace": {
+        "file": "card",
+        "old": "    add Branch PhotonEfficiency/photons Photon Photon\n",
+        "new": "    add Branch PhotonEfficiency/photons Photon Photon\n\n    add Branch MuonFilter/muons MuonRaw Muon\n",
+        "count": 1
+      }
+    },
+    {
+      "replace": {
+        "file": "output_settings",
+        "old": "add MuonCollections                  Muon \n",
+        "new": "add MuonCollections                  Muon MuonRaw\n",
+        "count": 1
+      }
+    }
+  ]
+}

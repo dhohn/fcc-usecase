@@ -1,0 +1,101 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:detector/IDEA_B05"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:detector/IDEA_B05",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:detector/IDEA_B05",
+      "name": "IDEA_B05",
+      "description": "IDEA detector variant B05 (solenoid field 0.5 T)",
+      "additionalProperty": [
+        {
+          "@id": "#IDEA_B05-detector"
+        },
+        {
+          "@id": "#IDEA_B05-baseline"
+        },
+        {
+          "@id": "#IDEA_B05-edits"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "./delphes_card.tcl"
+        },
+        {
+          "@id": "./output_settings.tcl"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/IDEA_B05-1a32f51eefc6"
+      }
+    },
+    {
+      "@id": "./delphes_card.tcl",
+      "@type": "File",
+      "name": "delphes_card.tcl",
+      "contentSize": "30239",
+      "sha256": "477a84872997c37193a4f3247539b1cc3fe553a323e38a5303821c8525133e2e"
+    },
+    {
+      "@id": "./output_settings.tcl",
+      "@type": "File",
+      "name": "output_settings.tcl",
+      "contentSize": "489",
+      "sha256": "92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "./"
+    },
+    {
+      "@id": "#IDEA_B05-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA_B05"
+    },
+    {
+      "@id": "#IDEA_B05-baseline",
+      "@type": "PropertyValue",
+      "name": "baseline",
+      "value": "fcc-tutorial:detector/IDEA"
+    },
+    {
+      "@id": "#IDEA_B05-edits",
+      "@type": "PropertyValue",
+      "name": "edits",
+      "value": [
+        {
+          "set": {
+            "module": null,
+            "name": "B",
+            "value": "0.5"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "fcc-tutorial:def/IDEA_B05-1a32f51eefc6",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/IDEA_B05-1a32f51eefc6",
+      "name": "Definition of IDEA_B05",
+      "text": "{\"files\":{\"delphes_card.tcl\":\"477a84872997c37193a4f3247539b1cc3fe553a323e38a5303821c8525133e2e\",\"output_settings.tcl\":\"92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d\"},\"level\":\"detector\"}"
+    }
+  ]
+}

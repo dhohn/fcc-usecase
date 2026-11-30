@@ -1,0 +1,26 @@
+{
+  "rerun": [
+    "sim-delphes",
+    "stage1",
+    "cut-variable-shapes",
+    "stage2",
+    "plots"
+  ],
+  "stage_in": {
+    "detector": [
+      "fcc-tutorial:detector/IDEA_B05"
+    ],
+    "gen-samples": [
+      "fcc-tutorial:gen/p8_ee_WW_mumu_ecm240",
+      "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240",
+      "fcc-tutorial:gen/wzp8_ee_mumuH_Hbb_ecm240"
+    ]
+  },
+  "unchanged": [
+    "gen-whizard",
+    "gen-pythia"
+  ],
+  "superseded": [
+    "stage-in-backgrounds"
+  ]
+}

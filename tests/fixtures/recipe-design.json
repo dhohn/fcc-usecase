@@ -1,0 +1,281 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.1/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "about": {
+        "@id": "./"
+      },
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.1"
+      }
+    },
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "name": "design recipe",
+      "mainEntity": {
+        "@id": "workflow.cwl"
+      },
+      "hasPart": [
+        {
+          "@id": "workflow.cwl"
+        }
+      ]
+    },
+    {
+      "@id": "workflow.cwl",
+      "@type": [
+        "File",
+        "SoftwareSourceCode",
+        "ComputationalWorkflow"
+      ],
+      "name": "design recipe",
+      "step": [
+        {
+          "@id": "#step-stage-in-detector"
+        },
+        {
+          "@id": "#step-reco"
+        },
+        {
+          "@id": "#step-stage1"
+        }
+      ]
+    },
+    {
+      "@id": "#step-stage-in-detector",
+      "@type": "HowToStep",
+      "name": "stage-in-detector",
+      "position": 1,
+      "input": [],
+      "output": [
+        {
+          "@id": "#port-stage-in-detector-card"
+        },
+        {
+          "@id": "#port-stage-in-detector-output_settings"
+        },
+        {
+          "@id": "#port-stage-in-detector-record"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage-in-detector-card",
+      "@type": "FormalParameter",
+      "name": "card",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "file"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage-in-detector-output_settings",
+      "@type": "FormalParameter",
+      "name": "output_settings",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "file"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage-in-detector-record",
+      "@type": "FormalParameter",
+      "name": "record",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "record"
+        }
+      ]
+    },
+    {
+      "@id": "#step-reco",
+      "@type": "HowToStep",
+      "name": "reco",
+      "position": 2,
+      "input": [
+        {
+          "@id": "#port-reco-gen_sample"
+        },
+        {
+          "@id": "#port-reco-card"
+        },
+        {
+          "@id": "#port-reco-output_settings"
+        },
+        {
+          "@id": "#port-reco-detector_record"
+        }
+      ],
+      "output": [
+        {
+          "@id": "#port-reco-reco_sample"
+        }
+      ]
+    },
+    {
+      "@id": "#port-reco-gen_sample",
+      "@type": "FormalParameter",
+      "name": "gen_sample",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "sample"
+        }
+      ]
+    },
+    {
+      "@id": "#port-reco-card",
+      "@type": "FormalParameter",
+      "name": "card",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "file"
+        }
+      ]
+    },
+    {
+      "@id": "#port-reco-output_settings",
+      "@type": "FormalParameter",
+      "name": "output_settings",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "file"
+        }
+      ]
+    },
+    {
+      "@id": "#port-reco-detector_record",
+      "@type": "FormalParameter",
+      "name": "detector_record",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "record"
+        }
+      ]
+    },
+    {
+      "@id": "#port-reco-reco_sample",
+      "@type": "FormalParameter",
+      "name": "reco_sample",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "sample"
+        }
+      ]
+    },
+    {
+      "@id": "#step-stage1",
+      "@type": "HowToStep",
+      "name": "stage1",
+      "position": 3,
+      "input": [
+        {
+          "@id": "#port-stage1-reco_samples"
+        }
+      ],
+      "output": [
+        {
+          "@id": "#port-stage1-stage1"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage1-reco_samples",
+      "@type": "FormalParameter",
+      "name": "reco_samples",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "sample"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage1-stage1",
+      "@type": "FormalParameter",
+      "name": "stage1",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "product"
+        }
+      ]
+    },
+    {
+      "@id": "#conn-stage-in-detector-card-reco-card",
+      "@type": "ParameterConnection",
+      "sourceParameter": {
+        "@id": "#port-stage-in-detector-card"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-card"
+      },
+      "name": "stage-in-detector-card -> reco-card"
+    },
+    {
+      "@id": "#conn-stage-in-detector-output_settings-reco-output_settings",
+      "@type": "ParameterConnection",
+      "sourceParameter": {
+        "@id": "#port-stage-in-detector-output_settings"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-output_settings"
+      },
+      "name": "stage-in-detector-output_settings -> reco-output_settings"
+    },
+    {
+      "@id": "#conn-stage-in-detector-record-reco-detector_record",
+      "@type": "ParameterConnection",
+      "sourceParameter": {
+        "@id": "#port-stage-in-detector-record"
+      },
+      "targetParameter": {
+        "@id": "#port-reco-detector_record"
+      },
+      "name": "stage-in-detector-record -> reco-detector_record"
+    },
+    {
+      "@id": "#conn-reco-reco_sample-stage1-reco_samples",
+      "@type": "ParameterConnection",
+      "sourceParameter": {
+        "@id": "#port-reco-reco_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-stage1-reco_samples"
+      },
+      "name": "reco-reco_sample -> stage1-reco_samples"
+    }
+  ]
+}

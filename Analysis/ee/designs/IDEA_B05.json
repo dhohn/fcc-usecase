@@ -1,0 +1,8 @@
+{
+  "name": "IDEA_B05",
+  "baseline": "Analysis/ee/detectors/IDEA",
+  "description": "IDEA detector variant B05 (solenoid field 0.5 T)",
+  "edits": [
+    {"set": {"module": null, "name": "B", "value": "0.5"}}
+  ]
+}

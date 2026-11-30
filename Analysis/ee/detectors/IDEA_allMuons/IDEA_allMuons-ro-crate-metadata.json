@@ -1,0 +1,110 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:detector/IDEA_allMuons"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:detector/IDEA_allMuons",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:detector/IDEA_allMuons",
+      "name": "IDEA_allMuons",
+      "description": "IDEA detector variant allMuons (also writes the unfiltered muon collection MuonRaw)",
+      "additionalProperty": [
+        {
+          "@id": "#IDEA_allMuons-detector"
+        },
+        {
+          "@id": "#IDEA_allMuons-baseline"
+        },
+        {
+          "@id": "#IDEA_allMuons-edits"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "./delphes_card.tcl"
+        },
+        {
+          "@id": "./output_settings.tcl"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/IDEA_allMuons-b9b5110fa3bf"
+      }
+    },
+    {
+      "@id": "./delphes_card.tcl",
+      "@type": "File",
+      "name": "delphes_card.tcl",
+      "contentSize": "30285",
+      "sha256": "9a2ee1452735dce982e022b22881a2e0b32331fa00fbb39d68faf86141f40962"
+    },
+    {
+      "@id": "./output_settings.tcl",
+      "@type": "File",
+      "name": "output_settings.tcl",
+      "contentSize": "496",
+      "sha256": "3edc0eac34c1d33bad092202da6b9601546ab39379a9f494b859636e72a75950"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "./"
+    },
+    {
+      "@id": "#IDEA_allMuons-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA_allMuons"
+    },
+    {
+      "@id": "#IDEA_allMuons-baseline",
+      "@type": "PropertyValue",
+      "name": "baseline",
+      "value": "fcc-tutorial:detector/IDEA"
+    },
+    {
+      "@id": "#IDEA_allMuons-edits",
+      "@type": "PropertyValue",
+      "name": "edits",
+      "value": [
+        {
+          "replace": {
+            "file": "card",
+            "old": "    add Branch PhotonEfficiency/photons Photon Photon\n",
+            "new": "    add Branch PhotonEfficiency/photons Photon Photon\n\n    add Branch MuonFilter/muons MuonRaw Muon\n",
+            "count": 1
+          }
+        },
+        {
+          "replace": {
+            "file": "output_settings",
+            "old": "add MuonCollections                  Muon \n",
+            "new": "add MuonCollections                  Muon MuonRaw\n",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "@id": "fcc-tutorial:def/IDEA_allMuons-b9b5110fa3bf",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/IDEA_allMuons-b9b5110fa3bf",
+      "name": "Definition of IDEA_allMuons",
+      "text": "{\"files\":{\"delphes_card.tcl\":\"9a2ee1452735dce982e022b22881a2e0b32331fa00fbb39d68faf86141f40962\",\"output_settings.tcl\":\"3edc0eac34c1d33bad092202da6b9601546ab39379a9f494b859636e72a75950\"},\"level\":\"detector\"}"
+    }
+  ]
+}

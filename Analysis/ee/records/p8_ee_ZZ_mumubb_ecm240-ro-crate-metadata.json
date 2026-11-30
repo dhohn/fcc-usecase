@@ -1,0 +1,168 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:p8_ee_ZZ_mumubb_ecm240"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:p8_ee_ZZ_mumubb_ecm240",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:p8_ee_ZZ_mumubb_ecm240",
+      "name": "p8_ee_ZZ_mumubb_ecm240",
+      "description": "FCC central production (winter2023, IDEA Delphes), downloaded from the tutorial area https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_ZZ_mumubb_ecm240/. Cross section note: 2 * 1.35899 * 0.034 * 0.152: sigma(ZZ) x BR(Z->mumu) x BR(Z->bb), either Z can decay to muons.",
+      "additionalProperty": [
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-crossSection"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-ecm"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-detector"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-numberOfEvents"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-kfactor"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-matchingEfficiency"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-reaction"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-finalStatePdgIds"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-basedOnVerified"
+        },
+        {
+          "@id": "#p8_ee_ZZ_mumubb_ecm240-basedOnNote"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_ZZ_mumubb_ecm240/p8_ee_ZZ_mumubb_ecm240.edm4hep.root"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/p8_ee_ZZ_mumubb_ecm240-55655dfbedb2"
+      },
+      "keywords": [
+        "https://physh.org/concepts/4e212348-481b-40ed-a4c8-b7cf31405640",
+        "https://physh.org/concepts/14a9ce15-69d4-43cb-838c-cd132236246f"
+      ],
+      "isBasedOn": [
+        {
+          "@id": "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240"
+        }
+      ]
+    },
+    {
+      "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_ZZ_mumubb_ecm240/p8_ee_ZZ_mumubb_ecm240.edm4hep.root",
+      "@type": "File",
+      "name": "p8_ee_ZZ_mumubb_ecm240.edm4hep.root",
+      "contentSize": "148484233",
+      "sha256": "f71f50ba6392c4e519587a5ce7b2ebdf4db6602a55ec02c8295ac4ba5f25870c"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/delphes/p8_ee_ZZ_mumubb_ecm240/"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-crossSection",
+      "@type": "PropertyValue",
+      "name": "crossSection",
+      "value": 0.01404652064,
+      "unitText": "pb"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-ecm",
+      "@type": "PropertyValue",
+      "name": "ecm",
+      "value": 240,
+      "unitText": "GeV",
+      "unitCode": "http://qudt.org/vocab/unit/GigaEV"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA (Delphes, winter2023)"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-numberOfEvents",
+      "@type": "PropertyValue",
+      "name": "numberOfEvents",
+      "value": 10000
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-kfactor",
+      "@type": "PropertyValue",
+      "name": "kfactor",
+      "value": 1.0
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-matchingEfficiency",
+      "@type": "PropertyValue",
+      "name": "matchingEfficiency",
+      "value": 1.0
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-reaction",
+      "@type": "PropertyValue",
+      "name": "reaction",
+      "value": "E+ E- --> Z0 Z0, Z0 --> MU+ MU-, Z0 --> B BBAR"
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-finalStatePdgIds",
+      "@type": "PropertyValue",
+      "name": "finalStatePdgIds",
+      "value": [
+        13,
+        -13,
+        5,
+        -5
+      ]
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-basedOnVerified",
+      "@type": "PropertyValue",
+      "name": "basedOnVerified",
+      "value": false
+    },
+    {
+      "@id": "#p8_ee_ZZ_mumubb_ecm240-basedOnNote",
+      "@type": "PropertyValue",
+      "name": "basedOnNote",
+      "value": "Assumed to be p8_ee_ZZ_mumu_ecm240 with a Z->bb requirement; not verified."
+    },
+    {
+      "@id": "fcc-tutorial:def/p8_ee_ZZ_mumubb_ecm240-55655dfbedb2",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/p8_ee_ZZ_mumubb_ecm240-55655dfbedb2",
+      "name": "Definition of p8_ee_ZZ_mumubb_ecm240",
+      "text": "{\"detector\":\"IDEA (Delphes, winter2023)\",\"ecm\":240,\"reaction\":\"E+ E- --> Z0 Z0, Z0 --> MU+ MU-, Z0 --> B BBAR\"}"
+    },
+    {
+      "@id": "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:gen/p8_ee_ZZ_mumu_ecm240"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:detector/IDEA_removedInnerVTXLayer"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:detector/IDEA_removedInnerVTXLayer",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:detector/IDEA_removedInnerVTXLayer",
+      "name": "IDEA_removedInnerVTXLayer",
+      "description": "IDEA detector variant removedInnerVTXLayer (innermost vertex layer removed)",
+      "additionalProperty": [
+        {
+          "@id": "#IDEA_removedInnerVTXLayer-detector"
+        },
+        {
+          "@id": "#IDEA_removedInnerVTXLayer-baseline"
+        },
+        {
+          "@id": "#IDEA_removedInnerVTXLayer-edits"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "./delphes_card.tcl"
+        },
+        {
+          "@id": "./output_settings.tcl"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/IDEA_removedInnerVTXLayer-ecacea6b4397"
+      }
+    },
+    {
+      "@id": "./delphes_card.tcl",
+      "@type": "File",
+      "name": "delphes_card.tcl",
+      "contentSize": "30161",
+      "sha256": "33fc63e23f590d4359ae231e6cdf56592466f8b2be0a4f64d64251bda81d587d"
+    },
+    {
+      "@id": "./output_settings.tcl",
+      "@type": "File",
+      "name": "output_settings.tcl",
+      "contentSize": "489",
+      "sha256": "92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "./"
+    },
+    {
+      "@id": "#IDEA_removedInnerVTXLayer-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA_removedInnerVTXLayer"
+    },
+    {
+      "@id": "#IDEA_removedInnerVTXLayer-baseline",
+      "@type": "PropertyValue",
+      "name": "baseline",
+      "value": "fcc-tutorial:detector/IDEA"
+    },
+    {
+      "@id": "#IDEA_removedInnerVTXLayer-edits",
+      "@type": "PropertyValue",
+      "name": "edits",
+      "value": [
+        {
+          "geometry": {
+            "label": "VTXLOW",
+            "index": 0
+          },
+          "remove": true
+        }
+      ]
+    },
+    {
+      "@id": "fcc-tutorial:def/IDEA_removedInnerVTXLayer-ecacea6b4397",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/IDEA_removedInnerVTXLayer-ecacea6b4397",
+      "name": "Definition of IDEA_removedInnerVTXLayer",
+      "text": "{\"files\":{\"delphes_card.tcl\":\"33fc63e23f590d4359ae231e6cdf56592466f8b2be0a4f64d64251bda81d587d\",\"output_settings.tcl\":\"92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d\"},\"level\":\"detector\"}"
+    }
+  ]
+}

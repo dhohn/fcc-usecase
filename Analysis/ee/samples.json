@@ -1,0 +1,28 @@
+{
+  "_doc": "Samples for the ZH -> mumubb analysis. Read by the analysis scripts in analysis/ and the REANA workflows (reana/samples.py). Each sample's record (an RO-Crate in records/) holds its cross section (pb), files and download locations; stage-in writes inputs/<name>.sample.json from it. `gen` is the generator-level record (the reco record's isBasedOn points at it); `stage_in.py --key gen` stages those files instead. The ZZ link (p8_ee_ZZ_mumubb -> p8_ee_ZZ_mumu) is unverified, as its record says.",
+  "samples": {
+    "wzp8_ee_mumuH_Hbb_ecm240": {
+      "role": "signal",
+      "group": "ZH",
+      "record": "records/wzp8_ee_mumuH_Hbb_ecm240-ro-crate-metadata.json",
+      "gen": "records/gen/wzp8_ee_mumuH_Hbb_ecm240-ro-crate-metadata.json"
+    },
+    "p8_ee_ZZ_mumubb_ecm240": {
+      "role": "background",
+      "group": "ZZ",
+      "record": "records/p8_ee_ZZ_mumubb_ecm240-ro-crate-metadata.json",
+      "gen": "records/gen/p8_ee_ZZ_mumu_ecm240-ro-crate-metadata.json"
+    },
+    "p8_ee_WW_mumu_ecm240": {
+      "role": "background",
+      "group": "WW",
+      "record": "records/p8_ee_WW_mumu_ecm240-ro-crate-metadata.json",
+      "gen": "records/gen/p8_ee_WW_mumu_ecm240-ro-crate-metadata.json"
+    }
+  },
+  "groups": {
+    "ZH": {"label": "ZH #rightarrow #mu^{+}#mu^{-}b#bar{b}", "color": "kRed"},
+    "ZZ": {"label": "ZZ #rightarrow #mu^{+}#mu^{-}b#bar{b}", "color": "kGreen+2"},
+    "WW": {"label": "WW #rightarrow #mu^{+}#mu^{-} + X", "color": "kBlue+1"}
+  }
+}

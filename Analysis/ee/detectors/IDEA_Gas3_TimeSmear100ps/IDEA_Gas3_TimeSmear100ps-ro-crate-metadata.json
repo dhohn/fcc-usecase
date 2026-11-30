@@ -1,0 +1,109 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:detector/IDEA_Gas3_TimeSmear100ps"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:detector/IDEA_Gas3_TimeSmear100ps",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:detector/IDEA_Gas3_TimeSmear100ps",
+      "name": "IDEA_Gas3_TimeSmear100ps",
+      "description": "IDEA detector variant Gas3_TimeSmear100ps (gas option 3, 100 ps time resolution)",
+      "additionalProperty": [
+        {
+          "@id": "#IDEA_Gas3_TimeSmear100ps-detector"
+        },
+        {
+          "@id": "#IDEA_Gas3_TimeSmear100ps-baseline"
+        },
+        {
+          "@id": "#IDEA_Gas3_TimeSmear100ps-edits"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "./delphes_card.tcl"
+        },
+        {
+          "@id": "./output_settings.tcl"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/IDEA_Gas3_TimeSmear100ps-93d45ce56e66"
+      }
+    },
+    {
+      "@id": "./delphes_card.tcl",
+      "@type": "File",
+      "name": "delphes_card.tcl",
+      "contentSize": "30241",
+      "sha256": "13c9dcb5aef29a008101828b0467841460531b171091c4d9085a66d4e7607c8e"
+    },
+    {
+      "@id": "./output_settings.tcl",
+      "@type": "File",
+      "name": "output_settings.tcl",
+      "contentSize": "489",
+      "sha256": "92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "./"
+    },
+    {
+      "@id": "#IDEA_Gas3_TimeSmear100ps-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA_Gas3_TimeSmear100ps"
+    },
+    {
+      "@id": "#IDEA_Gas3_TimeSmear100ps-baseline",
+      "@type": "PropertyValue",
+      "name": "baseline",
+      "value": "fcc-tutorial:detector/IDEA"
+    },
+    {
+      "@id": "#IDEA_Gas3_TimeSmear100ps-edits",
+      "@type": "PropertyValue",
+      "name": "edits",
+      "value": [
+        {
+          "set": {
+            "module": "ClusterCounting",
+            "name": "GasOption",
+            "value": "3"
+          }
+        },
+        {
+          "replace": {
+            "file": "card",
+            "old": "(abs(eta) > 0.0 && abs(eta) <= 3.0)* 30E-12",
+            "new": "(abs(eta) > 0.0 && abs(eta) <= 3.0)* 100E-12",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "@id": "fcc-tutorial:def/IDEA_Gas3_TimeSmear100ps-93d45ce56e66",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/IDEA_Gas3_TimeSmear100ps-93d45ce56e66",
+      "name": "Definition of IDEA_Gas3_TimeSmear100ps",
+      "text": "{\"files\":{\"delphes_card.tcl\":\"13c9dcb5aef29a008101828b0467841460531b171091c4d9085a66d4e7607c8e\",\"output_settings.tcl\":\"92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d\"},\"level\":\"detector\"}"
+    }
+  ]
+}

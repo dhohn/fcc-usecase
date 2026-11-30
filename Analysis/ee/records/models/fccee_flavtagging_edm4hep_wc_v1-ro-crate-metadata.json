@@ -1,0 +1,65 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:model/fccee_flavtagging_edm4hep_wc_v1"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:model/fccee_flavtagging_edm4hep_wc_v1",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:model/fccee_flavtagging_edm4hep_wc_v1",
+      "name": "fccee_flavtagging_edm4hep_wc_v1",
+      "description": "Jet flavour tagging model for the FCC-ee tutorial (ONNX network plus its JSON pre-processing file), from the FCCSW test samples https://fccsw.web.cern.ch/fccsw/testsamples/jet_flavour_tagging/winter2023/wc_pt_13_01_2022/. The definition content is {\"level\": \"model\", \"name\": \"fccee_flavtagging_edm4hep_wc_v1\", \"version\": \"winter2023/wc_pt_13_01_2022\"}; the model is an input of stage 1, not a derived product.",
+      "additionalProperty": [],
+      "hasPart": [
+        {
+          "@id": "https://fccsw.web.cern.ch/fccsw/testsamples/jet_flavour_tagging/winter2023/wc_pt_13_01_2022/fccee_flavtagging_edm4hep_wc_v1.json"
+        },
+        {
+          "@id": "https://fccsw.web.cern.ch/fccsw/testsamples/jet_flavour_tagging/winter2023/wc_pt_13_01_2022/fccee_flavtagging_edm4hep_wc_v1.onnx"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/fccee_flavtagging_edm4hep_wc_v1-46fef9bdcfdf"
+      }
+    },
+    {
+      "@id": "https://fccsw.web.cern.ch/fccsw/testsamples/jet_flavour_tagging/winter2023/wc_pt_13_01_2022/fccee_flavtagging_edm4hep_wc_v1.json",
+      "@type": "File",
+      "name": "fccee_flavtagging_edm4hep_wc_v1.json",
+      "contentSize": "9498",
+      "sha256": "0ef56a920d104d9f6f7c244eccd38bf3a1eb47efaf81dfdea4eaafb559320c6a"
+    },
+    {
+      "@id": "https://fccsw.web.cern.ch/fccsw/testsamples/jet_flavour_tagging/winter2023/wc_pt_13_01_2022/fccee_flavtagging_edm4hep_wc_v1.onnx",
+      "@type": "File",
+      "name": "fccee_flavtagging_edm4hep_wc_v1.onnx",
+      "contentSize": "8784707",
+      "sha256": "faff362ebd94e0218e459d77243ad4a7260e6fc659e818eee1d4e0e0dd097dbf"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "https://fccsw.web.cern.ch/fccsw/testsamples/jet_flavour_tagging/winter2023/wc_pt_13_01_2022/"
+    },
+    {
+      "@id": "fcc-tutorial:def/fccee_flavtagging_edm4hep_wc_v1-46fef9bdcfdf",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/fccee_flavtagging_edm4hep_wc_v1-46fef9bdcfdf",
+      "name": "Definition of fccee_flavtagging_edm4hep_wc_v1",
+      "text": "{\"level\":\"model\",\"name\":\"fccee_flavtagging_edm4hep_wc_v1\",\"version\":\"winter2023/wc_pt_13_01_2022\"}"
+    }
+  ]
+}

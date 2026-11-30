@@ -1,0 +1,133 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.1/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "about": {
+        "@id": "./"
+      },
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.1"
+      }
+    },
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "name": "mini recipe",
+      "mainEntity": {
+        "@id": "workflow.cwl"
+      },
+      "hasPart": [
+        {
+          "@id": "workflow.cwl"
+        }
+      ]
+    },
+    {
+      "@id": "workflow.cwl",
+      "@type": [
+        "File",
+        "SoftwareSourceCode",
+        "ComputationalWorkflow"
+      ],
+      "name": "mini recipe",
+      "step": [
+        {
+          "@id": "#step-gen"
+        },
+        {
+          "@id": "#step-stage1"
+        }
+      ]
+    },
+    {
+      "@id": "#step-gen",
+      "@type": "HowToStep",
+      "name": "gen",
+      "position": 1,
+      "input": [
+        {
+          "@id": "#param-gen-seed"
+        }
+      ],
+      "output": [
+        {
+          "@id": "#port-gen-gen_sample"
+        }
+      ]
+    },
+    {
+      "@id": "#port-gen-gen_sample",
+      "@type": "FormalParameter",
+      "name": "gen_sample",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "sample"
+        }
+      ]
+    },
+    {
+      "@id": "#param-gen-seed",
+      "@type": "FormalParameter",
+      "name": "seed",
+      "additionalType": "PropertyValue"
+    },
+    {
+      "@id": "#step-stage1",
+      "@type": "HowToStep",
+      "name": "stage1",
+      "position": 2,
+      "input": [
+        {
+          "@id": "#port-stage1-reco_samples"
+        }
+      ],
+      "output": [
+        {
+          "@id": "#port-stage1-stage1"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage1-reco_samples",
+      "@type": "FormalParameter",
+      "name": "reco_samples",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "sample"
+        }
+      ]
+    },
+    {
+      "@id": "#port-stage1-stage1",
+      "@type": "FormalParameter",
+      "name": "stage1",
+      "additionalType": "Dataset",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "bundleKind",
+          "value": "product"
+        }
+      ]
+    },
+    {
+      "@id": "#conn-gen-gen_sample-stage1-reco_samples",
+      "@type": "ParameterConnection",
+      "sourceParameter": {
+        "@id": "#port-gen-gen_sample"
+      },
+      "targetParameter": {
+        "@id": "#port-stage1-reco_samples"
+      },
+      "name": "gen-gen_sample -> stage1-reco_samples"
+    }
+  ]
+}

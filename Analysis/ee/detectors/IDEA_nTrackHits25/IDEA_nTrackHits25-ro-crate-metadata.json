@@ -1,0 +1,101 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:detector/IDEA_nTrackHits25"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:detector/IDEA_nTrackHits25",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:detector/IDEA_nTrackHits25",
+      "name": "IDEA_nTrackHits25",
+      "description": "IDEA detector variant nTrackHits25 (at least 25 hits per track)",
+      "additionalProperty": [
+        {
+          "@id": "#IDEA_nTrackHits25-detector"
+        },
+        {
+          "@id": "#IDEA_nTrackHits25-baseline"
+        },
+        {
+          "@id": "#IDEA_nTrackHits25-edits"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "./delphes_card.tcl"
+        },
+        {
+          "@id": "./output_settings.tcl"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/IDEA_nTrackHits25-586514b83a75"
+      }
+    },
+    {
+      "@id": "./delphes_card.tcl",
+      "@type": "File",
+      "name": "delphes_card.tcl",
+      "contentSize": "30240",
+      "sha256": "3d56fd28c448b52905d6c09de9cd9e06d1c85571e8cddf5fc16c4b781f61a4e8"
+    },
+    {
+      "@id": "./output_settings.tcl",
+      "@type": "File",
+      "name": "output_settings.tcl",
+      "contentSize": "489",
+      "sha256": "92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "./"
+    },
+    {
+      "@id": "#IDEA_nTrackHits25-detector",
+      "@type": "PropertyValue",
+      "name": "detector",
+      "value": "IDEA_nTrackHits25"
+    },
+    {
+      "@id": "#IDEA_nTrackHits25-baseline",
+      "@type": "PropertyValue",
+      "name": "baseline",
+      "value": "fcc-tutorial:detector/IDEA"
+    },
+    {
+      "@id": "#IDEA_nTrackHits25-edits",
+      "@type": "PropertyValue",
+      "name": "edits",
+      "value": [
+        {
+          "set": {
+            "module": "TrackSmearing",
+            "name": "NMinHits",
+            "value": "25"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "fcc-tutorial:def/IDEA_nTrackHits25-586514b83a75",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/IDEA_nTrackHits25-586514b83a75",
+      "name": "Definition of IDEA_nTrackHits25",
+      "text": "{\"files\":{\"delphes_card.tcl\":\"3d56fd28c448b52905d6c09de9cd9e06d1c85571e8cddf5fc16c4b781f61a4e8\",\"output_settings.tcl\":\"92dc7da77229ebaae4d16a786b0db52f9a7cd3f24eea310e463f0729343a1c7d\"},\"level\":\"detector\"}"
+    }
+  ]
+}

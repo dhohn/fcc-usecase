@@ -1,0 +1,86 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.2/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.2"
+      },
+      "about": {
+        "@id": "fcc-tutorial:gen/wzp8_ee_mumuH_Hbb_ecm240"
+      }
+    },
+    {
+      "@id": "fcc-tutorial:gen/wzp8_ee_mumuH_Hbb_ecm240",
+      "@type": "Dataset",
+      "identifier": "fcc-tutorial:gen/wzp8_ee_mumuH_Hbb_ecm240",
+      "name": "wzp8_ee_mumuH_Hbb_ecm240",
+      "description": "Generator-level sample from the tutorial area https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/wzp8_ee_mumuH_Hbb_ecm240/.",
+      "additionalProperty": [
+        {
+          "@id": "#wzp8_ee_mumuH_Hbb_ecm240-ecm"
+        },
+        {
+          "@id": "#wzp8_ee_mumuH_Hbb_ecm240-numberOfEvents"
+        },
+        {
+          "@id": "#wzp8_ee_mumuH_Hbb_ecm240-crossSection"
+        }
+      ],
+      "hasPart": [
+        {
+          "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/wzp8_ee_mumuH_Hbb_ecm240/wzp8_ee_mumuH_Hbb_ecm240.edm4hep.root"
+        }
+      ],
+      "distribution": [
+        {
+          "@id": "#distribution-0"
+        }
+      ],
+      "exampleOfWork": {
+        "@id": "fcc-tutorial:def/wzp8_ee_mumuH_Hbb_ecm240-a362b2a270dd"
+      }
+    },
+    {
+      "@id": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/wzp8_ee_mumuH_Hbb_ecm240/wzp8_ee_mumuH_Hbb_ecm240.edm4hep.root",
+      "@type": "File",
+      "name": "wzp8_ee_mumuH_Hbb_ecm240.edm4hep.root",
+      "contentSize": "72301095",
+      "sha256": "99cfa2032c81cf1fd7517df8db2779d96aa87c47faacdaad9f5ae898bb629912"
+    },
+    {
+      "@id": "#distribution-0",
+      "@type": "DataDownload",
+      "contentUrl": "https://fccsw.web.cern.ch/tutorials/gen-to-ana/bnl-cern-2026/gen/wzp8_ee_mumuH_Hbb_ecm240/"
+    },
+    {
+      "@id": "#wzp8_ee_mumuH_Hbb_ecm240-ecm",
+      "@type": "PropertyValue",
+      "name": "ecm",
+      "value": 240,
+      "unitText": "GeV",
+      "unitCode": "http://qudt.org/vocab/unit/GigaEV"
+    },
+    {
+      "@id": "#wzp8_ee_mumuH_Hbb_ecm240-numberOfEvents",
+      "@type": "PropertyValue",
+      "name": "numberOfEvents",
+      "value": 10000
+    },
+    {
+      "@id": "#wzp8_ee_mumuH_Hbb_ecm240-crossSection",
+      "@type": "PropertyValue",
+      "name": "crossSection",
+      "value": 0.00394,
+      "unitText": "pb"
+    },
+    {
+      "@id": "fcc-tutorial:def/wzp8_ee_mumuH_Hbb_ecm240-a362b2a270dd",
+      "@type": "CreativeWork",
+      "identifier": "fcc-tutorial:def/wzp8_ee_mumuH_Hbb_ecm240-a362b2a270dd",
+      "name": "Definition of wzp8_ee_mumuH_Hbb_ecm240",
+      "text": "{\"ecm\":240,\"level\":\"generator\",\"reaction\":\"E+ E- --> Z0 H, Z0 --> MU+ MU-, H --> B BBAR\"}"
+    }
+  ]
+}

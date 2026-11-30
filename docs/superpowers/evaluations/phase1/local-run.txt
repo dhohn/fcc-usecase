@@ -1,0 +1,18 @@
+# Local partial run, 2026-11-27: non-Key4hep tools with current cwltool --no-container (outputs in a scratch directory; sizes in bytes)
+# stage-in-gen on the three gen records, stage-in-bundle on the model record, stage-in-detector on Analysis/ee/detectors/IDEA. All finished with 'Final process status is success'.
+# Key4hep steps (gen-whizard, gen-pythia, reco, stage1, stage2, cut-variable-shapes, plots) were validated, not executed.
+       30239  detector/delphes_card.tcl
+         489  detector/output_settings.tcl
+        2053  detector/record.json
+        9498  model/model/fccee_flavtagging_edm4hep_wc_v1.json
+     8784707  model/model/fccee_flavtagging_edm4hep_wc_v1.onnx
+        2887  model/model/record.json
+    78009064  p8_ee_WW_mumu_ecm240/p8_ee_WW_mumu_ecm240/p8_ee_WW_mumu_ecm240.edm4hep.root
+        2717  p8_ee_WW_mumu_ecm240/p8_ee_WW_mumu_ecm240/record.json
+         228  p8_ee_WW_mumu_ecm240/p8_ee_WW_mumu_ecm240/sample.json
+    81048403  p8_ee_ZZ_mumu_ecm240/p8_ee_ZZ_mumubb_ecm240/p8_ee_ZZ_mumu_ecm240.edm4hep.root
+        2481  p8_ee_ZZ_mumu_ecm240/p8_ee_ZZ_mumubb_ecm240/record.json
+         236  p8_ee_ZZ_mumu_ecm240/p8_ee_ZZ_mumubb_ecm240/sample.json
+        2791  wzp8_ee_mumuH_Hbb_ecm240/wzp8_ee_mumuH_Hbb_ecm240/record.json
+         236  wzp8_ee_mumuH_Hbb_ecm240/wzp8_ee_mumuH_Hbb_ecm240/sample.json
+    72301095  wzp8_ee_mumuH_Hbb_ecm240/wzp8_ee_mumuH_Hbb_ecm240/wzp8_ee_mumuH_Hbb_ecm240.edm4hep.root
