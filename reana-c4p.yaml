@@ -1,0 +1,42 @@
+# REANA workflow for the design part of the FCC-ee chain on Compute4PUNCH (C4P), CWL version.
+#
+# reana-design.yaml for C4P: the same workflow (design-from-records.cwl), wrapped by
+# workflows/cwl/c4p.cwl, which sends every job to the compute4punch backend. Key4hep comes
+# from CVMFS, which C4P mounts on its worker nodes: the backend ignores
+# workflow.resources.cvmfs, so there is none here. See reana-design.yaml for the paths
+# and outputs.
+#
+# Needs the secret HELMHOLTZ_TOP (a mytoken, from reana_producer_mytoken). Submit from the
+# repository root:
+#   reana-client run -w design-idea-c4p -f reana-c4p.yaml
+version: 0.9.0
+
+inputs:
+  files:
+    - Analysis/ee/samples.json
+  directories:
+    - Analysis/ee/reana
+    - Analysis/ee/analysis
+    - Analysis/ee/records
+    - Analysis/ee/detectors
+    - Gen/ee
+    - Sim/ee/reana
+    - recipe
+    - workflows/cwl
+  parameters:
+    input: workflows/cwl/c4p-job.yml
+
+workflow:
+  type: cwl
+  file: workflows/cwl/c4p.cwl
+
+outputs:
+  directories:
+    - outputs/wzp8_ee_mumuH_Hbb_ecm240
+    - outputs/p8_ee_ZZ_mumubb_ecm240
+    - outputs/p8_ee_WW_mumu_ecm240
+    - outputs/stage1
+    - outputs/shapes
+    - outputs/stage2
+    - outputs/plots
+    - outputs/tracking

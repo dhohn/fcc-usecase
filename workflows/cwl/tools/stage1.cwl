@@ -15,7 +15,7 @@ label: stage1
 
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 requirements:
   EnvVarRequirement:
@@ -62,7 +62,7 @@ arguments:
     ln -s "$RECIPE" recipe/ro-crate-metadata.json
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$PWD/inputs" ANA_OUTPUT_DIR="$P/stage1" ANA_INCLUDE="$ANALYSIS/functions.h" ANA_FLAVTAG_JSON="$MODEL/fccee_flavtagging_edm4hep_wc_v1.json" ANA_FLAVTAG_ONNX="$MODEL/fccee_flavtagging_edm4hep_wc_v1.onnx"
     bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis run "$ANALYSIS/stage1.py" --ncpus "$NCPUS"
-    python3 "$TOOLS/stage_out.py" --location "stage1/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step stage1 --port stage1 --kind product --name stage1-ntuples --bundle-out "$P/stage1" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param ncpus="$NCPUS" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage1.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$MODEL" "$@"
+    python3 "$TOOLS/stage_out.py" --location "stage1/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step stage1 --port stage1 --kind product --name stage1-ntuples --bundle-out "$P/stage1" --spec "workflows/cwl/$SPEC_NAME" --image gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param ncpus="$NCPUS" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage1.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$MODEL" "$@"
     publish "stage1"
   - bash
 

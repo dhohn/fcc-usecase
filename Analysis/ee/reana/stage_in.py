@@ -21,7 +21,7 @@ Environment:
                    https:// (or root://) locations on these hosts
   KEY4HEP_RELEASE  needed only for root:// locations (xrdcp via k4env.sh)
 
-Standard library only, Python 3.9 (runs in the alma9 and wlcg-wn images).
+Standard library only, Python 3.9 (runs in the wlcg-wn image).
 """
 from __future__ import annotations
 

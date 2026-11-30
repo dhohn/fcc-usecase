@@ -18,7 +18,7 @@ label: gen-pythia
 
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 requirements:
   EnvVarRequirement:
@@ -72,7 +72,7 @@ arguments:
     ln -s "$STEERING" pythia_gen.py
     printf 'Random:setSeed = on\nRandom:seed = %s\n' "$PYTHIA_SEED" | cat "$CARD" - > mumuH_Hbb.cmd
     bash "$TOOLS/k4env.sh" "$RELEASE" k4run pythia_gen.py --IOSvc.Output="$P/gen-pythia/$signal/$signal.gen.edm4hep.root"
-    python3 "$TOOLS/stage_out.py" --location "gen-pythia/$signal/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step gen-pythia --port gen_sample --kind sample --name "$signal" --samples meta/samples.json --source-key gen --bundle-out "$P/gen-pythia/$signal" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param whizard_seed="$WHIZARD_SEED" --param pythia_seed="$PYTHIA_SEED" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Gen/ee/mumuH.sin --definition-file Gen/ee/mumuH_Hbb.cmd --definition-file Gen/ee/pythia_gen.py
+    python3 "$TOOLS/stage_out.py" --location "gen-pythia/$signal/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step gen-pythia --port gen_sample --kind sample --name "$signal" --samples meta/samples.json --source-key gen --bundle-out "$P/gen-pythia/$signal" --spec "workflows/cwl/$SPEC_NAME" --image gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param whizard_seed="$WHIZARD_SEED" --param pythia_seed="$PYTHIA_SEED" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Gen/ee/mumuH.sin --definition-file Gen/ee/mumuH_Hbb.cmd --definition-file Gen/ee/pythia_gen.py
     publish "gen-pythia/$signal"
   - bash
 

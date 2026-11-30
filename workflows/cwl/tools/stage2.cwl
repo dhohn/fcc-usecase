@@ -12,7 +12,7 @@ label: stage2
 
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 requirements:
   EnvVarRequirement:
@@ -58,7 +58,7 @@ arguments:
     ln -s "$RECIPE" recipe/ro-crate-metadata.json
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$STAGE1" ANA_OUTPUT_DIR="$P/stage2" ANA_SAMPLE_META_DIR="$PWD/meta"
     bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis final "$ANALYSIS/stage2.py"
-    python3 "$TOOLS/stage_out.py" --location "stage2/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step stage2 --port stage2 --kind product --name stage2-histograms --bundle-out "$P/stage2" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage2.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$STAGE1" "$@"
+    python3 "$TOOLS/stage_out.py" --location "stage2/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step stage2 --port stage2 --kind product --name stage2-histograms --bundle-out "$P/stage2" --spec "workflows/cwl/$SPEC_NAME" --image gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage2.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$STAGE1" "$@"
     publish "stage2"
   - bash
 

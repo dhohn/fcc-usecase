@@ -51,7 +51,7 @@ Environment:
   REANA_WORKFLOW_UUID default run id
   REANA_USER          recorded as the agent of the run
 
-Standard library only, Python 3.9 (runs in the alma9 and wlcg-wn images).
+Standard library only, Python 3.9 (runs in the wlcg-wn image).
 """
 from __future__ import annotations
 

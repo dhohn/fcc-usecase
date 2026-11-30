@@ -20,7 +20,7 @@ DESIGN = CWL / "design.cwl"
 REANA = ROOT / "Analysis" / "ee" / "reana"
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "recipe-design.json"
 ZZ = "p8_ee_ZZ_mumubb_ecm240"
-IMAGE = "ghcr.io/key4hep/key4hep-images/alma9:latest"
+IMAGE = "gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest"
 
 VALIDATORS = {
     "authority": ["--python", "3.9", "--with", "setuptools<81", "--with", "rdflib==5.0.0",
@@ -587,3 +587,29 @@ def test_tracking_perf_consumes_reco_only_and_chains_every_reco_bundle():
     assert "tracking_perf.py" in script and "ANA_OUTPUT_DIR=\"$P/tracking\"" in script
     for wf in (GENTOANA, FROM_RECORDS):
         assert load(wf)["outputs"]["tracking"]["outputSource"] == "design/tracking_bundle"
+
+
+def test_c4p_wraps_design_from_records_unchanged():
+    # reana-c4p.yaml runs c4p.cwl: design-from-records.cwl as one step, with the same
+    # interface, every job sent to compute4punch, and the same job file apart from the spec
+    c4p = load(ROOT / "workflows/cwl/c4p.cwl")
+    wf = load(FROM_RECORDS)
+    assert c4p["inputs"] == wf["inputs"]
+    assert {k: v["type"] for k, v in c4p["outputs"].items()} == \
+        {k: v["type"] for k, v in wf["outputs"].items()}
+    step = c4p["steps"]["design"]
+    assert step["run"] == "design-from-records.cwl"
+    assert step["in"] == {k: k for k in wf["inputs"]} and step["out"] == list(wf["outputs"])
+    assert all(v["outputSource"] == "design/" + k for k, v in c4p["outputs"].items())
+    assert c4p["hints"]["reana"]["compute_backend"] == "compute4punch"
+    job = yaml.safe_load((ROOT / "workflows/cwl/c4p-job.yml").read_text())
+    ref = yaml.safe_load((ROOT / "workflows/cwl/design-job.yml").read_text())
+    assert job["spec"]["location"] == "workflows/cwl/c4p.cwl"
+    job["spec"] = ref["spec"]
+    assert job == ref
+    spec = yaml.safe_load((ROOT / "reana-c4p.yaml").read_text())
+    design = yaml.safe_load((ROOT / "reana-design.yaml").read_text())
+    assert spec["workflow"] == {"type": "cwl", "file": "workflows/cwl/c4p.cwl"}
+    assert spec["inputs"]["parameters"] == {"input": "workflows/cwl/c4p-job.yml"}
+    assert spec["inputs"]["directories"] == design["inputs"]["directories"]
+    assert spec["outputs"] == design["outputs"]

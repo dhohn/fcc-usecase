@@ -17,7 +17,7 @@ label: reco
 
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 requirements:
   EnvVarRequirement:
@@ -70,7 +70,7 @@ arguments:
     ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
     ln -s "$RECIPE" recipe/ro-crate-metadata.json
     bash "$TOOLS/k4env.sh" "$RELEASE" k4run "$STEERING" --EventDataSvc.input="$genfile" --OutputWriter.filename="$P/reco/$name/$name.edm4hep.root" --k4SimDelphesAlg.DelphesCard="$CARD" --k4SimDelphesAlg.DelphesOutputSettings="$OUTPUT_SETTINGS"
-    python3 "$TOOLS/stage_out.py" --location "reco/$name/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step reco --port reco_sample --kind sample --name "$name" --samples meta/samples.json --bundle-out "$P/reco/$name" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --fixed-seed "Delphes RandomSeed is set in the card of the detector record" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Sim/ee/reana/delphes_reco.py --input-bundle "$GEN_SAMPLE" --input-record "$DETECTOR_RECORD"
+    python3 "$TOOLS/stage_out.py" --location "reco/$name/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step reco --port reco_sample --kind sample --name "$name" --samples meta/samples.json --bundle-out "$P/reco/$name" --spec "workflows/cwl/$SPEC_NAME" --image gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --fixed-seed "Delphes RandomSeed is set in the card of the detector record" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Sim/ee/reana/delphes_reco.py --input-bundle "$GEN_SAMPLE" --input-record "$DETECTOR_RECORD"
     publish "reco/$name"
   - bash
 

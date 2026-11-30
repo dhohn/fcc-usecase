@@ -14,7 +14,7 @@ label: stage-in-gen
 
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 requirements:
   EnvVarRequirement:

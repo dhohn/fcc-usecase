@@ -10,7 +10,7 @@ label: tracking-perf
 
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 requirements:
   EnvVarRequirement:
@@ -55,7 +55,7 @@ arguments:
     ln -s "$RECIPE" recipe/ro-crate-metadata.json
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$PWD/inputs" ANA_OUTPUT_DIR="$P/tracking"
     bash "$TOOLS/k4env.sh" "$RELEASE" python3 "$ANALYSIS/tracking_perf.py"
-    python3 "$TOOLS/stage_out.py" --location "tracking/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step tracking-perf --port tracking --kind product --name tracking-performance --bundle-out "$P/tracking" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/tracking_perf.py --definition-file Analysis/ee/analysis/tracking_summary.py "$@"
+    python3 "$TOOLS/stage_out.py" --location "tracking/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step tracking-perf --port tracking --kind product --name tracking-performance --bundle-out "$P/tracking" --spec "workflows/cwl/$SPEC_NAME" --image gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/tracking_perf.py --definition-file Analysis/ee/analysis/tracking_summary.py "$@"
     publish "tracking"
   - bash
 

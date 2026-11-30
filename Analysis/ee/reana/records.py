@@ -1,7 +1,7 @@
 """Read and write the RO-Crate records that describe the tutorial samples.
 
 A record is a detached RO-Crate (JSON-LD) with one root Dataset per sample.
-Standard library only, Python 3.9 (runs in the alma9 and wlcg-wn images).
+Standard library only, Python 3.9 (runs in the wlcg-wn image).
 """
 from __future__ import annotations
 

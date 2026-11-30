@@ -25,7 +25,8 @@ https).
 
 ## The workflows
 
-Every tool runs in `ghcr.io/key4hep/key4hep-images/alma9`; Key4hep and the FCCAnalyses process
+Every tool runs in `gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn` (Rocky 9
+with the HEP OS libraries, on Compute4PUNCH's image allowlist); Key4hep and the FCCAnalyses process
 dictionaries come from CVMFS (`sw.hsf.org`, `fcc.cern.ch`, switched on by
 `workflow.resources.cvmfs`), set up by [`k4env.sh`](Analysis/ee/reana/k4env.sh) with the
 `key4hep_release` parameter.
