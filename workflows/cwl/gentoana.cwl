@@ -2,14 +2,14 @@
 # gentoana: the full FCC-ee GenToAna chain, e+e- -> Z(mu+mu-)H(bb), on REANA.
 #
 #   generate (WHIZARD, Pythia) ------------------------+
-#   stage-in-gen (backgrounds, generator level) -------+-> design
+#   stage-in-gen (backgrounds, generator level) -------+-> reco-ana
 #
 # The signal is generated; the backgrounds are staged in at generator level
 # from their records and go through the same reconstruction as the signal.
 # The generator-level signal bundle is internal: the final outputs hold the reconstructed
 # bundle of the same name (final Directory outputs are relocated by their basename, so
 # two bundles of one sample name would collide).
-# design (design.cwl) does the rest: reconstruction, stage 1, cut-variable
+# reco-ana (analysis.cwl) does the rest: reconstruction, stage 1, cut-variable
 # shapes, stage 2, plots.
 #
 # CWL v1.0: REANA runs cwltool 3.1.20210628163208. Per-step REANA settings are
@@ -68,9 +68,9 @@ inputs:
     doc: The workflow file the run is submitted with, recorded as the spec
   key4hep_release: string
   ncpus: int
-  cwl_design:
+  cwl_analysis:
     type: File
-    doc: workflows/cwl/design.cwl
+    doc: workflows/cwl/analysis.cwl
   cwl_reco:
     type: File
     doc: workflows/cwl/tools/reco.cwl
@@ -86,9 +86,6 @@ inputs:
   cwl_plots:
     type: File
     doc: workflows/cwl/tools/plots.cwl
-  cwl_tracking_perf:
-    type: File
-    doc: workflows/cwl/tools/tracking-perf.cwl
   cwl_generate:
     type: File
     doc: workflows/cwl/generate.cwl
@@ -108,22 +105,19 @@ outputs:
     outputSource: generate/whizard_log
   reco_samples:
     type: Directory[]
-    outputSource: design/reco_samples
+    outputSource: reco-ana/reco_samples
   stage1:
     type: Directory
-    outputSource: design/stage1_bundle
+    outputSource: reco-ana/stage1_bundle
   shapes:
     type: Directory
-    outputSource: design/shapes_bundle
+    outputSource: reco-ana/shapes_bundle
   stage2:
     type: Directory
-    outputSource: design/stage2_bundle
+    outputSource: reco-ana/stage2_bundle
   plots:
     type: Directory
-    outputSource: design/plots_bundle
-  tracking:
-    type: Directory
-    outputSource: design/tracking_bundle
+    outputSource: reco-ana/plots_bundle
 
 steps:
   generate:
@@ -156,8 +150,8 @@ steps:
       records: records
     out: [gen_sample]
 
-  design:
-    run: design.cwl
+  reco-ana:
+    run: analysis.cwl
     in:
       gen_samples:
         source: [generate/signal, stage-in-gen/gen_sample]
@@ -173,13 +167,12 @@ steps:
       spec: spec
       key4hep_release: key4hep_release
       ncpus: ncpus
-      cwl_design: cwl_design
+      cwl_analysis: cwl_analysis
       cwl_reco: cwl_reco
       cwl_stage1: cwl_stage1
       cwl_cut_variable_shapes: cwl_cut_variable_shapes
       cwl_stage2: cwl_stage2
       cwl_plots: cwl_plots
-      cwl_tracking_perf: cwl_tracking_perf
       stage_out_url: stage_out_url
       git_commit: git_commit
-    out: [reco_samples, stage1_bundle, shapes_bundle, stage2_bundle, plots_bundle, tracking_bundle]
+    out: [reco_samples, stage1_bundle, shapes_bundle, stage2_bundle, plots_bundle]

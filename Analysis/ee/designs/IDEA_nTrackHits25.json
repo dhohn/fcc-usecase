@@ -1,8 +1,0 @@
-{
-  "name": "IDEA_nTrackHits25",
-  "baseline": "Analysis/ee/detectors/IDEA",
-  "description": "IDEA detector variant nTrackHits25 (at least 25 hits per track)",
-  "edits": [
-    {"set": {"module": "TrackSmearing", "name": "NMinHits", "value": "25"}}
-  ]
-}

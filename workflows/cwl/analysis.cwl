@@ -1,14 +1,13 @@
 #!/usr/bin/env cwl-runner
-# design: the design part of the FCC-ee ZH chain, from generated samples to plots.
+# analysis: the FCC-ee ZH chain from generated samples to plots.
 #
 #   stage-in-detector -> reco (per sample) --+
 #   stage-in-model --------------------------+-> stage1 -> cut-variable-shapes
 #                                                      -> stage2 -> plots
-#   reco -> tracking-perf (tracking efficiency and resolution of the reco bundles)
 #
 # Samples travel as bundles: a directory named after the sample with its data
 # files, sample.json and record.json. Every producing step (reco, stage1,
-# cut-variable-shapes, stage2, plots, tracking-perf) writes record.json into its output
+# cut-variable-shapes, stage2, plots) writes record.json into its output
 # bundle with stage_out.py, chained to the records of its inputs.
 #
 # The detector configuration used by reco can only come from the detector
@@ -24,12 +23,14 @@
 # workflow.resources.cvmfs of the REANA specification.
 cwlVersion: v1.0
 class: Workflow
-label: design
+label: analysis
 
 requirements:
-  DockerRequirement:
-    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
   ScatterFeatureRequirement: {}
+
+hints:
+  DockerRequirement:
+    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
 
 inputs:
   gen_samples:
@@ -74,9 +75,9 @@ inputs:
   ncpus:
     type: int
     doc: Cores for fccanalysis run
-  cwl_design:
+  cwl_analysis:
     type: File
-    doc: This workflow file (workflows/cwl/design.cwl), a definition file of every product record
+    doc: This workflow file (workflows/cwl/analysis.cwl), a definition file of every product record
   cwl_reco:
     type: File
     doc: workflows/cwl/tools/reco.cwl, a definition file of the reco records
@@ -92,9 +93,6 @@ inputs:
   cwl_plots:
     type: File
     doc: workflows/cwl/tools/plots.cwl, a definition file of the plots record
-  cwl_tracking_perf:
-    type: File
-    doc: workflows/cwl/tools/tracking-perf.cwl, a definition file of the tracking record
   stage_out_url:
     type: string
     default: ""
@@ -120,9 +118,6 @@ outputs:
   plots_bundle:
     type: Directory
     outputSource: plots/plots
-  tracking_bundle:
-    type: Directory
-    outputSource: tracking-perf/tracking
 
 steps:
   stage-in-detector:
@@ -148,7 +143,7 @@ steps:
     in:
       tools: tools
       tool_cwl: cwl_reco
-      workflow_cwl: cwl_design
+      workflow_cwl: cwl_analysis
       key4hep_release: key4hep_release
       steering: reco_steering
       gen_sample: gen_samples
@@ -171,7 +166,7 @@ steps:
     in:
       tools: tools
       tool_cwl: cwl_stage1
-      workflow_cwl: cwl_design
+      workflow_cwl: cwl_analysis
       analysis: analysis
       key4hep_release: key4hep_release
       ncpus: ncpus
@@ -192,7 +187,7 @@ steps:
     in:
       tools: tools
       tool_cwl: cwl_cut_variable_shapes
-      workflow_cwl: cwl_design
+      workflow_cwl: cwl_analysis
       analysis: analysis
       key4hep_release: key4hep_release
       stage1: stage1/stage1
@@ -211,7 +206,7 @@ steps:
     in:
       tools: tools
       tool_cwl: cwl_stage2
-      workflow_cwl: cwl_design
+      workflow_cwl: cwl_analysis
       analysis: analysis
       key4hep_release: key4hep_release
       stage1: stage1/stage1
@@ -231,7 +226,7 @@ steps:
     in:
       tools: tools
       tool_cwl: cwl_plots
-      workflow_cwl: cwl_design
+      workflow_cwl: cwl_analysis
       analysis: analysis
       key4hep_release: key4hep_release
       stage2: stage2/stage2
@@ -241,25 +236,6 @@ steps:
       stage_out_url: stage_out_url
       git_commit: git_commit
     out: [plots]
-
-  tracking-perf:
-    run: tools/tracking-perf.cwl
-    hints:
-      reana:
-        kubernetes_memory_limit: 4Gi
-    in:
-      tools: tools
-      tool_cwl: cwl_tracking_perf
-      workflow_cwl: cwl_design
-      analysis: analysis
-      key4hep_release: key4hep_release
-      reco_samples: reco/reco_sample
-      samples_json: samples_json
-      recipe: recipe
-      spec: spec
-      stage_out_url: stage_out_url
-      git_commit: git_commit
-    out: [tracking]
 
 $namespaces:
   reana: http://reana.io

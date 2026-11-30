@@ -103,16 +103,7 @@
           "@id": "Analysis/ee/analysis/plots.py"
         },
         {
-          "@id": "workflows/cwl/tools/tracking-perf.cwl"
-        },
-        {
-          "@id": "Analysis/ee/analysis/tracking_perf.py"
-        },
-        {
-          "@id": "Analysis/ee/analysis/tracking_summary.py"
-        },
-        {
-          "@id": "workflows/cwl/design.cwl"
+          "@id": "workflows/cwl/analysis.cwl"
         },
         {
           "@id": "workflows/cwl/generate.cwl"
@@ -178,9 +169,6 @@
         },
         {
           "@id": "#conn-stage2-stage2-plots-stage2"
-        },
-        {
-          "@id": "#conn-reco-reco_sample-tracking-perf-reco_samples"
         }
       ],
       "name": "gentoana.cwl",
@@ -217,9 +205,6 @@
         },
         {
           "@id": "#step-plots"
-        },
-        {
-          "@id": "#step-tracking-perf"
         }
       ]
     },
@@ -796,72 +781,6 @@
         }
       ],
       "position": 10
-    },
-    {
-      "@id": "#step-tracking-perf",
-      "@type": "HowToStep",
-      "hasPart": [
-        {
-          "@id": "workflows/cwl/tools/tracking-perf.cwl"
-        },
-        {
-          "@id": "Analysis/ee/analysis/tracking_perf.py"
-        },
-        {
-          "@id": "Analysis/ee/analysis/tracking_summary.py"
-        },
-        {
-          "@id": "Analysis/ee/reana/k4env.sh"
-        },
-        {
-          "@id": "Analysis/ee/reana/stage_out.py"
-        },
-        {
-          "@id": "Analysis/ee/samples.json"
-        }
-      ],
-      "input": [
-        {
-          "@id": "#port-tracking-perf-analysis"
-        },
-        {
-          "@id": "#port-tracking-perf-git_commit"
-        },
-        {
-          "@id": "#port-tracking-perf-key4hep_release"
-        },
-        {
-          "@id": "#port-tracking-perf-recipe"
-        },
-        {
-          "@id": "#port-tracking-perf-reco_samples"
-        },
-        {
-          "@id": "#port-tracking-perf-samples_json"
-        },
-        {
-          "@id": "#port-tracking-perf-spec"
-        },
-        {
-          "@id": "#port-tracking-perf-stage_out_url"
-        },
-        {
-          "@id": "#port-tracking-perf-tool_cwl"
-        },
-        {
-          "@id": "#port-tracking-perf-tools"
-        },
-        {
-          "@id": "#port-tracking-perf-workflow_cwl"
-        }
-      ],
-      "name": "tracking-perf",
-      "output": [
-        {
-          "@id": "#port-tracking-perf-tracking"
-        }
-      ],
-      "position": 11
     },
     {
       "@id": "#port-gen-whizard-card",
@@ -1997,138 +1916,6 @@
       "name": "plots"
     },
     {
-      "@id": "#port-tracking-perf-analysis",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-directory"
-        }
-      ],
-      "additionalType": "Dataset",
-      "name": "analysis"
-    },
-    {
-      "@id": "#port-tracking-perf-git_commit",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-parameter"
-        }
-      ],
-      "additionalType": "Text",
-      "name": "git_commit"
-    },
-    {
-      "@id": "#port-tracking-perf-key4hep_release",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-parameter"
-        }
-      ],
-      "additionalType": "Text",
-      "name": "key4hep_release"
-    },
-    {
-      "@id": "#port-tracking-perf-recipe",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-file"
-        }
-      ],
-      "additionalType": "File",
-      "name": "recipe"
-    },
-    {
-      "@id": "#port-tracking-perf-reco_samples",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-sample"
-        }
-      ],
-      "additionalType": "Dataset",
-      "name": "reco_samples"
-    },
-    {
-      "@id": "#port-tracking-perf-samples_json",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-file"
-        }
-      ],
-      "additionalType": "File",
-      "name": "samples_json"
-    },
-    {
-      "@id": "#port-tracking-perf-spec",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-file"
-        }
-      ],
-      "additionalType": "File",
-      "name": "spec"
-    },
-    {
-      "@id": "#port-tracking-perf-stage_out_url",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-parameter"
-        }
-      ],
-      "additionalType": "Text",
-      "name": "stage_out_url"
-    },
-    {
-      "@id": "#port-tracking-perf-tool_cwl",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-file"
-        }
-      ],
-      "additionalType": "File",
-      "name": "tool_cwl"
-    },
-    {
-      "@id": "#port-tracking-perf-tools",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-directory"
-        }
-      ],
-      "additionalType": "Dataset",
-      "name": "tools"
-    },
-    {
-      "@id": "#port-tracking-perf-workflow_cwl",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-file"
-        }
-      ],
-      "additionalType": "File",
-      "name": "workflow_cwl"
-    },
-    {
-      "@id": "#port-tracking-perf-tracking",
-      "@type": "FormalParameter",
-      "additionalProperty": [
-        {
-          "@id": "#bundleKind-product"
-        }
-      ],
-      "additionalType": "Dataset",
-      "name": "tracking"
-    },
-    {
       "@id": "#conn-gen-whizard-lhe-gen-pythia-lhe",
       "@type": "ParameterConnection",
       "name": "gen-whizard-lhe -> gen-pythia-lhe",
@@ -2258,17 +2045,6 @@
       },
       "targetParameter": {
         "@id": "#port-plots-stage2"
-      }
-    },
-    {
-      "@id": "#conn-reco-reco_sample-tracking-perf-reco_samples",
-      "@type": "ParameterConnection",
-      "name": "reco-reco_sample -> tracking-perf-reco_samples",
-      "sourceParameter": {
-        "@id": "#port-reco-reco_sample"
-      },
-      "targetParameter": {
-        "@id": "#port-tracking-perf-reco_samples"
       }
     },
     {
@@ -2428,24 +2204,9 @@
       "name": "plots.py"
     },
     {
-      "@id": "workflows/cwl/tools/tracking-perf.cwl",
+      "@id": "workflows/cwl/analysis.cwl",
       "@type": "File",
-      "name": "tracking-perf.cwl"
-    },
-    {
-      "@id": "Analysis/ee/analysis/tracking_perf.py",
-      "@type": "File",
-      "name": "tracking_perf.py"
-    },
-    {
-      "@id": "Analysis/ee/analysis/tracking_summary.py",
-      "@type": "File",
-      "name": "tracking_summary.py"
-    },
-    {
-      "@id": "workflows/cwl/design.cwl",
-      "@type": "File",
-      "name": "design.cwl"
+      "name": "analysis.cwl"
     },
     {
       "@id": "workflows/cwl/generate.cwl",

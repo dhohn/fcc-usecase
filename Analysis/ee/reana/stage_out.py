@@ -282,9 +282,6 @@ def check_input_bundle(directory: str) -> str:
     return str(rec)
 
 
-PHYSICS_ALLOWED = ("detectors",)
-
-
 def publish(args: argparse.Namespace) -> None:
     name, run_id = args.name, args.run_id
     if bool(args.bundle_out) == bool(args.record_out):
@@ -325,20 +322,6 @@ def publish(args: argparse.Namespace) -> None:
     if args.recipe:
         check_port(args.recipe, args.step, args.port, paths, args.bundle_out, args.kind)
     sample = args.kind == "sample"
-    if args.mixed_detectors and sample:
-        raise StageOutError("--mixed-detectors applies to --kind product only (a sample record "
-                            "would copy one misleading detector name)")
-    extra_physics = {}
-    for kv in args.physics:
-        k, sep, v = kv.partition("=")
-        if k not in PHYSICS_ALLOWED:
-            raise StageOutError("--physics %r is not allowed; the allowed names are: %s (the "
-                                "record's own provenance fields cannot be set from outside)"
-                                % (k, ", ".join(PHYSICS_ALLOWED)))
-        try:
-            extra_physics[k] = json.loads(v)
-        except ValueError as e:
-            raise StageOutError("--physics %s: not JSON: %s" % (k, e))
     if sample and not args.samples:
         raise StageOutError("--samples is required for --kind sample")
     if not sample and args.source_key != "record":
@@ -426,8 +409,6 @@ def publish(args: argparse.Namespace) -> None:
 
     # the detector identity (definition id and name) reaches every record downstream of reco;
     # a run that mixes two detectors is refused
-    if args.mixed_detectors:  # a comparison across designs has no single detector
-        detectors = {}
     if len(detectors) > 1:
         raise StageOutError("the input records mix detectors (definitions %s); a run uses one "
                             "detector" % ", ".join(sorted(detectors)))
@@ -442,7 +423,6 @@ def publish(args: argparse.Namespace) -> None:
     def_id = records.definition_id(name, content)
     ok, reason = check_reproducible(args.git_commit, args.raw_base, args.definition_file,
                                     args.spec)
-    physics.update(extra_physics)
     physics["reproducible"] = ok
     if not ok:
         physics["reproducibleReason"] = reason
@@ -561,11 +541,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--definition-file", action="append", default=[])
     ap.add_argument("--fixed-seed", action="append", default=[],
                     help="a seed that cannot be set from the spec, e.g. 'Delphes RandomSeed 123 (card)'")
-    ap.add_argument("--mixed-detectors", action="store_true",
-                    help="the input records may use different detectors (a comparison): the "
-                         "product records no detector identity")
-    ap.add_argument("--physics", action="append", default=[],
-                    help="NAME=JSON: an extra property of the record (e.g. the detectors of a comparison)")
     ap.add_argument("--git-commit", default="")
     ap.add_argument("--repository", default=REPOSITORY)
     ap.add_argument("--raw-base", default=RAW_BASE)

@@ -1,7 +1,7 @@
 # REANA workflow for the full FCC-ee GenToAna chain, CWL version.
 #
 # Generates the signal (WHIZARD, Pythia), stages the backgrounds in at generator
-# level and runs the design workflow on all three. The producing steps write
+# level and runs the analysis workflow on all three. The producing steps write
 # their records; see workflows/cwl/gentoana.cwl.
 #
 # Paths:
@@ -22,7 +22,7 @@
 # Final outputs land in outputs/ in the workspace (cwltool --outdir). cwltool names each
 # final Directory output by its basename, so they are outputs/<sample> (one reconstructed
 # bundle per sample of samples.json) and the product bundles outputs/stage1, shapes,
-# stage2, plots and tracking; the tools give each product bundle that unique name.
+# stage2 and plots; the tools give each product bundle that unique name.
 #
 # Submit from the repository root:
 #   reana-client run -w gentoana-zh-cwl -f reana-cwl.yaml
@@ -62,4 +62,3 @@ outputs:
     - outputs/shapes
     - outputs/stage2
     - outputs/plots
-    - outputs/tracking

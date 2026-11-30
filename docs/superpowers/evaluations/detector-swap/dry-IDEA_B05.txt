@@ -1,4 +1,0 @@
-$ python3 Analysis/ee/reana/stage_in.py --record Analysis/ee/detectors/IDEA_B05/IDEA_B05-ro-crate-metadata.json work/detector
---k4SimDelphesAlg.DelphesCard=work/detector/delphes_card.tcl --k4SimDelphesAlg.DelphesOutputSettings=work/detector/output_settings.tcl
---param detector_record=Analysis/ee/detectors/IDEA_B05/IDEA_B05-ro-crate-metadata.json
---input-record Analysis/ee/detectors/IDEA_B05/IDEA_B05-ro-crate-metadata.json

@@ -621,7 +621,7 @@ def test_input_bundle_chains_definition(chain, dav):
 
 # --- bundle outputs checked against the port kinds of a tagged recipe crate -----------
 
-DESIGN = Path(__file__).resolve().parent / "fixtures" / "recipe-design.json"
+DESIGN = Path(__file__).resolve().parent / "fixtures" / "recipe-reco.json"
 
 
 def bundle_run(ws, step, port, bundle, kind, name="sig"):
@@ -893,17 +893,14 @@ def test_detector_identity_reaches_every_product_downstream(chain, dav):
     assert step_run(dav, inputs=[det], run_id="r0", url=False) == 0
     phys = records.physics(rec("out/reco"))
     assert phys["detector"] == "XYZ" and phys["detectorDefinition"] == _det_def(chain, det)
-    # a tracking-like product (reco bundle only) and a stage2-like one (via stage1) carry both
-    assert step_run(dav, step="tracking-perf", port="tracking", kind="product",
-                    bundles=[chain / "out/reco"], run_id="r1", url=False, data="t.root",
-                    bundle="out/tracking") == 0
+    # stage1 (from the reco bundle) and stage2 (via stage1) carry both
     assert step_run(dav, step="stage1", port="stage1", kind="product",
                     bundles=[chain / "out/reco"], run_id="r2", url=False, data="n.root",
                     bundle="out/stage1") == 0
     assert step_run(dav, step="stage2", port="stage2", kind="product",
                     bundles=[chain / "out/stage1"], run_id="r3", url=False, data="h.root",
                     bundle="out/stage2") == 0
-    for out in ("out/tracking", "out/stage1", "out/stage2"):
+    for out in ("out/stage1", "out/stage2"):
         p = records.physics(rec(out))
         assert p["detector"] == "XYZ" and p["detectorDefinition"] == phys["detectorDefinition"], out
 
@@ -925,41 +922,3 @@ def test_two_detectors_in_one_record_fail(chain, dav, capsys):
     assert not (chain / "out/stage2/record.json").exists()
     # the same two directly as input records at reco
     assert step_run(dav, inputs=[a, b], run_id="r3", url=False, bundle="out/recoAB") == 1
-
-
-def test_mixed_detectors_only_for_a_product(chain, dav, capsys):
-    a, b = _detector(chain, "A"), _detector(chain, "B")
-    capsys.readouterr()
-    # a sample record would copy one misleading detector name: refused
-    assert step_run(dav, inputs=[a, b], run_id="r0", url=False, bundle="out/recoAB",
-                    extra=["--mixed-detectors"]) == 1
-    err = capsys.readouterr().err
-    assert "--mixed-detectors" in err and "--kind product" in err
-    assert not (chain / "out/recoAB/record.json").exists()
-    # a product may mix them; it then records no detector identity, and --physics adds a value
-    assert step_run(dav, inputs=[a], run_id="r1", url=False, bundle="out/recoA") == 0
-    assert step_run(dav, inputs=[b], run_id="r2", url=False, bundle="out/recoB") == 0
-    assert step_run(dav, step="stage2", port="stage2", kind="product",
-                    bundles=[chain / "out/recoA", chain / "out/recoB"], run_id="r3", url=False,
-                    data="h.root", bundle="out/stage2",
-                    extra=["--mixed-detectors", "--physics", 'detectors=[{"name": "A"}]']) == 0
-    p = records.physics(rec("out/stage2"))
-    assert "detectorDefinition" not in p and "detector" not in p
-    assert p["detectors"] == [{"name": "A"}]
-    # the default refusal of mixed detectors is unchanged
-    assert step_run(dav, step="stage2", port="stage2", kind="product",
-                    bundles=[chain / "out/recoA", chain / "out/recoB"], run_id="r4", url=False,
-                    data="h.root", bundle="out/stage2b") == 1
-    assert "mix detectors" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("flag", ['detector="X"', "basedOnVerified=true", "reproducibleReason=\"x\""])
-def test_physics_flag_is_whitelisted(chain, dav, capsys, flag):
-    a = _detector(chain, "A")
-    assert step_run(dav, inputs=[a], run_id="r1", url=False, bundle="out/recoA") == 0
-    capsys.readouterr()
-    code = step_run(dav, step="stage2", port="stage2", kind="product", bundles=[chain / "out/recoA"],
-                    run_id="r2", url=False, data="h.root", bundle="out/stage2", extra=["--physics", flag])
-    err = capsys.readouterr().err
-    assert code == 1 and "--physics" in err and "detectors" in err
-    assert not (chain / "out/stage2/record.json").exists()

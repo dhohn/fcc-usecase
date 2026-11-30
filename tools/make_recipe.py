@@ -4,8 +4,7 @@
 The crate is never edited by hand. Regenerate it after every change of a step or a
 port of the workflows (from the repository root):
 
-    python3 tools/make_recipe.py --cwl workflows/cwl/gentoana.cwl \\
-        --cwl workflows/cwl/design-from-records.cwl --out recipe/ro-crate-metadata.json
+    python3 tools/make_recipe.py --cwl workflows/cwl/gentoana.cwl --out recipe/ro-crate-metadata.json
 
 --cwl FILE packs FILE with cwltool (`uvx --python 3.12 --from cwltool==3.3.20261106131234 cwltool --pack`, pinned);
 --packed FILE.json takes an already packed workflow. Both may be repeated: the first

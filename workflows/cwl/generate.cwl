@@ -4,15 +4,15 @@
 #   gen-whizard -> gen-pythia
 #
 # The product is the signal bundle <signal>/ (the .gen.edm4hep.root file,
-# sample.json and record.json) that the design workflow takes as one of its
+# sample.json and record.json) that the analysis workflow takes as one of its
 # gen_samples. whizard_log is the WHIZARD log.
 cwlVersion: v1.0
 class: Workflow
 label: generate
 
-requirements:
+hints:
   DockerRequirement:
-    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
+    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
 
 inputs:
   whizard_card:

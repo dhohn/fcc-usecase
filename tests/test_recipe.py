@@ -20,7 +20,7 @@ def test_defining_files_exist():
 
 def test_downstream_of_reco():
     r = recipe.load(CRATE)
-    assert r.downstream(["reco"]) == ["reco", "stage1", "cut-variable-shapes", "stage2", "plots", "tracking-perf"]
+    assert r.downstream(["reco"]) == ["reco", "stage1", "cut-variable-shapes", "stage2", "plots"]
     assert r.downstream(["stage-in-gen"])[:2] == ["stage-in-gen", "reco"]
     assert "stage-in-gen" not in r.downstream(["reco"])
     assert r.downstream(["gen-whizard"])[:3] == ["gen-whizard", "gen-pythia", "reco"]
@@ -41,7 +41,7 @@ def test_ports_and_consumers():
     assert steps["stage-in-gen"].outputs[0].kind == "sample"
     assert steps["gen-pythia"].outputs[0].kind == "sample"
     assert steps["stage1"].outputs[0].kind == "product"
-    assert r.consumers(out.id) == ["stage1", "stage2", "tracking-perf"]
+    assert r.consumers(out.id) == ["stage1", "stage2"]
     assert r.consumers("#port-stage-in-gen-gen_sample") == ["reco"]
     assert r.consumers("#port-gen-pythia-gen_sample") == ["reco"]
     assert r.consumers("#port-plots-plots") == []
@@ -138,8 +138,8 @@ def test_mini_kinds_and_parameters():
     assert r.downstream(["gen"]) == ["gen", "stage1"]
 
 
-def test_design_fixture_kinds():
-    r = recipe.load(FIX / "recipe-design.json")
+def test_reco_fixture_kinds():
+    r = recipe.load(FIX / "recipe-reco.json")
     steps = {s.name: s for s in r.steps()}
     assert [s.name for s in r.steps()] == ["stage-in-detector", "reco", "stage1"]
     assert {p.name: p.kind for p in steps["stage-in-detector"].outputs}["record"] == "record"
@@ -182,7 +182,7 @@ def test_fixture_connection_from_input_port_is_refused():
 
 
 def test_file_kind_in_design_fixture():
-    r = recipe.load(FIX / "recipe-design.json")
+    r = recipe.load(FIX / "recipe-reco.json")
     det = r.steps()[0]
     assert {p.name: p.kind for p in det.outputs} == {
         "card": "file", "output_settings": "file", "record": "record"}

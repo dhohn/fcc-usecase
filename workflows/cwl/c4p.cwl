@@ -1,18 +1,23 @@
 #!/usr/bin/env cwl-runner
-# c4p: design-from-records.cwl on Compute4PUNCH (submitted with reana-c4p.yaml).
+# c4p: gentoana.cwl on Compute4PUNCH (submitted with reana-c4p.yaml).
 #
-# The same workflow, run as one sub-workflow step, with a `reana` hint that sends every job
-# to the compute4punch backend with the cores and memory (MB) below. REANA's CWL engine
-# (0.9.4 on) reads these per job, taking the first hint that names a key; inherited hints
-# come first. The image (wlcg-wn, on C4P's allowlist) is the tools' own; Key4hep comes from
-# CVMFS (k4env.sh), mounted on the C4P worker nodes.
-# Inputs and outputs are those of design-from-records.cwl (a test keeps them equal).
+# The same workflow, run as one sub-workflow step. Two settings differ, both set here once:
+#   - the image: C4P runs only images from its allowlist, so DockerRequirement names wlcg-wn
+#     as a requirement, which takes precedence over the Key4hep image the tools give as a
+#     hint. Key4hep itself comes from CVMFS (k4env.sh), mounted on the C4P worker nodes.
+#     The records still name the Key4hep image (stage_out.py --image in each tool).
+#   - the backend: the `reana` hint sends every job to compute4punch with the cores and
+#     memory (MB) below. REANA's CWL engine (0.9.4 on) reads these per job, taking the first
+#     hint that names a key; inherited hints come first.
+# Inputs and outputs are those of gentoana.cwl (a test keeps them equal).
 cwlVersion: v1.0
 class: Workflow
 label: c4p
 
 requirements:
   SubworkflowFeatureRequirement: {}
+  DockerRequirement:
+    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
 
 hints:
   reana:
@@ -21,9 +26,20 @@ hints:
     c4p_memory_limit: "8000"
 
 inputs:
-  gen_records:
+  whizard_card:
+    type: File
+    doc: Gen/ee/mumuH.sin
+  pythia_steering:
+    type: File
+    doc: Gen/ee/pythia_gen.py
+  pythia_card:
+    type: File
+    doc: Gen/ee/mumuH_Hbb.cmd
+  whizard_seed: int
+  pythia_seed: int
+  background_gen_records:
     type: File[]
-    doc: Generator-level records of all samples of samples.json
+    doc: Generator-level records of the backgrounds of samples.json
   detector:
     type: Directory
     doc: Detector directory, e.g. Analysis/ee/detectors/IDEA
@@ -53,9 +69,9 @@ inputs:
     doc: The workflow file the run is submitted with, recorded as the spec
   key4hep_release: string
   ncpus: int
-  cwl_design:
+  cwl_analysis:
     type: File
-    doc: workflows/cwl/design.cwl
+    doc: workflows/cwl/analysis.cwl
   cwl_reco:
     type: File
     doc: workflows/cwl/tools/reco.cwl
@@ -71,9 +87,12 @@ inputs:
   cwl_plots:
     type: File
     doc: workflows/cwl/tools/plots.cwl
-  cwl_tracking_perf:
+  cwl_generate:
     type: File
-    doc: workflows/cwl/tools/tracking-perf.cwl
+    doc: workflows/cwl/generate.cwl
+  cwl_gen_pythia:
+    type: File
+    doc: workflows/cwl/tools/gen-pythia.cwl
   stage_out_url:
     type: string
     default: ''
@@ -82,30 +101,35 @@ inputs:
     default: ''
 
 outputs:
+  whizard_log:
+    type: File
+    outputSource: gentoana/whizard_log
   reco_samples:
     type: Directory[]
-    outputSource: design/reco_samples
+    outputSource: gentoana/reco_samples
   stage1:
     type: Directory
-    outputSource: design/stage1
+    outputSource: gentoana/stage1
   shapes:
     type: Directory
-    outputSource: design/shapes
+    outputSource: gentoana/shapes
   stage2:
     type: Directory
-    outputSource: design/stage2
+    outputSource: gentoana/stage2
   plots:
     type: Directory
-    outputSource: design/plots
-  tracking:
-    type: Directory
-    outputSource: design/tracking
+    outputSource: gentoana/plots
 
 steps:
-  design:
-    run: design-from-records.cwl
+  gentoana:
+    run: gentoana.cwl
     in:
-      gen_records: gen_records
+      whizard_card: whizard_card
+      pythia_steering: pythia_steering
+      pythia_card: pythia_card
+      whizard_seed: whizard_seed
+      pythia_seed: pythia_seed
+      background_gen_records: background_gen_records
       detector: detector
       model_record: model_record
       samples_json: samples_json
@@ -117,16 +141,17 @@ steps:
       spec: spec
       key4hep_release: key4hep_release
       ncpus: ncpus
-      cwl_design: cwl_design
+      cwl_analysis: cwl_analysis
       cwl_reco: cwl_reco
       cwl_stage1: cwl_stage1
       cwl_cut_variable_shapes: cwl_cut_variable_shapes
       cwl_stage2: cwl_stage2
       cwl_plots: cwl_plots
-      cwl_tracking_perf: cwl_tracking_perf
+      cwl_generate: cwl_generate
+      cwl_gen_pythia: cwl_gen_pythia
       stage_out_url: stage_out_url
       git_commit: git_commit
-    out: [reco_samples, stage1, shapes, stage2, plots, tracking]
+    out: [whizard_log, reco_samples, stage1, shapes, stage2, plots]
 
 $namespaces:
   reana: http://reana.io

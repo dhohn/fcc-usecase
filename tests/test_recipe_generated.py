@@ -16,7 +16,7 @@ CRATE = ROOT / "recipe" / "ro-crate-metadata.json"
 MAKE = ROOT / "tools" / "make_recipe.py"
 CWL = ROOT / "workflows" / "cwl"
 MAIN = "workflows/cwl/gentoana.cwl"
-WORKFLOWS = [MAIN, "workflows/cwl/design-from-records.cwl"]
+WORKFLOWS = [MAIN]
 
 sys.path.insert(0, str(ROOT / "tools"))
 import make_recipe  # noqa: E402
@@ -57,10 +57,10 @@ def test_recipe_changes_with_cwl(uvx, tmp_path):
     assert text.rstrip().endswith("glob: stage1")  # the last output of the tool
     tool.write_text(text.rstrip() + "\n  extra:\n    type: File\n    outputBinding:\n"
                     "      glob: extra.txt\n")
-    design = tmp_path / "workflows" / "cwl" / "design.cwl"
-    d = design.read_text()
+    analysis = tmp_path / "workflows" / "cwl" / "analysis.cwl"
+    d = analysis.read_text()
     assert d.count("    out: [stage1]\n") == 1
-    design.write_text(d.replace("    out: [stage1]\n", "    out: [stage1, extra]\n"))
+    analysis.write_text(d.replace("    out: [stage1]\n", "    out: [stage1, extra]\n"))
     out = tmp_path / "changed.json"
     r = generate(tmp_path, out)
     assert r.returncode == 0, r.stderr
@@ -79,7 +79,7 @@ def test_recipe_changes_with_cwl(uvx, tmp_path):
 
 def test_recipe_loads_in_workflow_order():
     r = recipe.load(CRATE)
-    assert r.downstream(["reco"]) == ["reco", "stage1", "cut-variable-shapes", "stage2", "plots", "tracking-perf"]
+    assert r.downstream(["reco"]) == ["reco", "stage1", "cut-variable-shapes", "stage2", "plots"]
     assert [s.name for s in r.steps()][:2] == ["gen-whizard", "gen-pythia"]
 
 
@@ -120,31 +120,30 @@ def test_producing_tools_match_the_crate():
             assert ports[port].kind == kind, (tool.name, step, port)
             assert steps[step].files[0].endswith("tools/" + tool.name), tool.name
             calls += 1
-    assert calls == 7
+    assert calls == 6
 
 
 def test_every_step_of_every_workflow_is_in_the_crate():
     steps = {e["name"] for e in entities(CRATE).values() if e.get("@type") == "HowToStep"}
     assert steps == {"gen-whizard", "gen-pythia", "stage-in-detector", "stage-in-gen", "reco",
-                     "stage-in-model", "stage1", "cut-variable-shapes", "stage2", "plots",
-                     "tracking-perf"}
+                     "stage-in-model", "stage1", "cut-variable-shapes", "stage2", "plots"}
 
 
 # --- the generator on packed workflows (packed once) ---------------------------------
 
 @pytest.fixture(scope="module")
 def packed(uvx):
-    return {w: make_recipe.pack(str(ROOT / w)) for w in WORKFLOWS}
+    return {MAIN: make_recipe.pack(str(ROOT / MAIN))}
 
 
 def test_same_step_in_two_workflows_is_one_step(packed):
-    doc = json.loads(make_recipe.generate(list(packed.values())))
+    doc = json.loads(make_recipe.generate([packed[MAIN], copy.deepcopy(packed[MAIN])]))
     names = [e["name"] for e in doc["@graph"] if e.get("@type") == "HowToStep"]
     assert names.count("stage-in-gen") == 1
 
 
 def test_clashing_step_id_fails(packed):
-    other = copy.deepcopy(packed[WORKFLOWS[1]])
+    other = copy.deepcopy(packed[MAIN])
     tool = [g for g in other["$graph"] if g["id"] == "#stage-in-gen.cwl"][0]
     tool["outputs"][0]["type"] = "File"  # same step id, a different tool
     with pytest.raises(make_recipe.RecipeError, match="stage-in-gen"):
@@ -163,11 +162,3 @@ def test_step_id_twice_in_one_workflow_run_fails(packed):
     main["steps"].append(twin)
     with pytest.raises(make_recipe.RecipeError, match="occurs twice"):
         make_recipe.generate([doubled])
-
-
-def test_tracking_perf_step_is_downstream_of_reco_only():
-    doc = entities(CRATE)
-    assert "#step-tracking-perf" in doc
-    r = recipe.load(CRATE)
-    assert "tracking-perf" in r.downstream(["reco"])
-    assert "tracking-perf" not in r.downstream(["stage1"])

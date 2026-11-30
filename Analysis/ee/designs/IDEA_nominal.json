@@ -1,6 +1,0 @@
-{
-  "name": "IDEA_nominal",
-  "baseline": "Analysis/ee/detectors/IDEA",
-  "description": "The IDEA detector unchanged: the reference design for comparisons.",
-  "edits": []
-}

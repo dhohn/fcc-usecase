@@ -1,9 +1,0 @@
-{
-  "name": "IDEA_Gas3_TimeSmear100ps",
-  "baseline": "Analysis/ee/detectors/IDEA",
-  "description": "IDEA detector variant Gas3_TimeSmear100ps (gas option 3, 100 ps time resolution)",
-  "edits": [
-    {"set": {"module": "ClusterCounting", "name": "GasOption", "value": "3"}},
-    {"replace": {"file": "card", "old": "(abs(eta) > 0.0 && abs(eta) <= 3.0)* 30E-12", "new": "(abs(eta) > 0.0 && abs(eta) <= 3.0)* 100E-12", "count": 2}}
-  ]
-}

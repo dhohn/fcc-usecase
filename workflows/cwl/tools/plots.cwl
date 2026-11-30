@@ -7,7 +7,7 @@ label: plots
 
 hints:
   DockerRequirement:
-    dockerPull: gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest
+    dockerPull: ghcr.io/key4hep/key4hep-images/alma9:latest
 
 requirements:
   EnvVarRequirement:
@@ -48,7 +48,7 @@ arguments:
     ln -s "$RECIPE" recipe/ro-crate-metadata.json
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$STAGE2" ANA_OUTPUT_DIR="$P/plots"
     bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis plots "$ANALYSIS/plots.py"
-    python3 "$TOOLS/stage_out.py" --location "plots/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step plots --port plots --kind product --name plots --bundle-out "$P/plots" --spec "workflows/cwl/$SPEC_NAME" --image gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/plots.py --input-bundle "$STAGE2"
+    python3 "$TOOLS/stage_out.py" --location "plots/" --url "$STAGE_OUT_URL" --recipe recipe/ro-crate-metadata.json --step plots --port plots --kind product --name plots --bundle-out "$P/plots" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/plots.py --input-bundle "$STAGE2"
     publish "plots"
   - bash
 
@@ -77,7 +77,7 @@ inputs:
     doc: This tool's own CWL file, a definition file of the record
   workflow_cwl:
     type: File
-    doc: The workflow that runs this tool (design.cwl), a definition file of the record
+    doc: The workflow that runs this tool (analysis.cwl), a definition file of the record
   stage_out_url:
     type: string
     default: ""

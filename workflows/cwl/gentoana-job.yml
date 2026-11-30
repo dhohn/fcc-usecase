@@ -48,9 +48,9 @@ spec:
   class: File
   location: workflows/cwl/gentoana.cwl
 # The CWL files that define the records (definition files of every product record).
-cwl_design:
+cwl_analysis:
   class: File
-  location: workflows/cwl/design.cwl
+  location: workflows/cwl/analysis.cwl
 cwl_reco:
   class: File
   location: workflows/cwl/tools/reco.cwl
@@ -66,9 +66,6 @@ cwl_stage2:
 cwl_plots:
   class: File
   location: workflows/cwl/tools/plots.cwl
-cwl_tracking_perf:
-  class: File
-  location: workflows/cwl/tools/tracking-perf.cwl
 cwl_generate:
   class: File
   location: workflows/cwl/generate.cwl

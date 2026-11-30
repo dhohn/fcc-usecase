@@ -1,16 +1,18 @@
-# Inputs for c4p.cwl (Compute4PUNCH): design-job.yml with the spec c4p.cwl.
+# Inputs for c4p.cwl (Compute4PUNCH): gentoana-job.yml with the spec c4p.cwl.
 #
 # REANA writes this mapping to inputs.json at the workspace root, so every
 # File/Directory location is relative to the workspace root, i.e. the
-# repository root that reana-design.yaml is submitted from (not to this file). Run locally
+# repository root that reana-cwl.yaml is submitted from (not to this file). Run locally
 # from the repo root with the job on stdin so it resolves the same way:
-#   cwltool workflows/cwl/design-from-records.cwl - < workflows/cwl/design-job.yml
+#   cwltool workflows/cwl/gentoana.cwl - < workflows/cwl/gentoana-job.yml
 #
 # stage_out_url and git_commit: see reana-cwl.yaml. Scalars can be overridden with
 # reana-client run -p key=value, except ncpus (an int; -p values arrive as
 # strings). Change the detector by pointing `detector` at another directory
 # of Analysis/ee/detectors.
 
+whizard_seed: 4711
+pythia_seed: 4712
 key4hep_release: "2026-04-08"
 ncpus: 4
 stage_out_url: ""
@@ -46,9 +48,9 @@ spec:
   class: File
   location: workflows/cwl/c4p.cwl
 # The CWL files that define the records (definition files of every product record).
-cwl_design:
+cwl_analysis:
   class: File
-  location: workflows/cwl/design.cwl
+  location: workflows/cwl/analysis.cwl
 cwl_reco:
   class: File
   location: workflows/cwl/tools/reco.cwl
@@ -64,13 +66,23 @@ cwl_stage2:
 cwl_plots:
   class: File
   location: workflows/cwl/tools/plots.cwl
-cwl_tracking_perf:
+cwl_generate:
   class: File
-  location: workflows/cwl/tools/tracking-perf.cwl
-# The generator-level records of all samples of samples.json
-gen_records:
-  - class: File
-    location: Analysis/ee/records/gen/wzp8_ee_mumuH_Hbb_ecm240-ro-crate-metadata.json
+  location: workflows/cwl/generate.cwl
+cwl_gen_pythia:
+  class: File
+  location: workflows/cwl/tools/gen-pythia.cwl
+whizard_card:
+  class: File
+  location: Gen/ee/mumuH.sin
+pythia_steering:
+  class: File
+  location: Gen/ee/pythia_gen.py
+pythia_card:
+  class: File
+  location: Gen/ee/mumuH_Hbb.cmd
+# The generator-level records of the backgrounds of samples.json
+background_gen_records:
   - class: File
     location: Analysis/ee/records/gen/p8_ee_ZZ_mumu_ecm240-ro-crate-metadata.json
   - class: File
