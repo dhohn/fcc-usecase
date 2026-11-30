@@ -55,3 +55,4 @@ cern-reana-creds
 download_*_plots_*.zip
 # Per-design run inputs written by tools/design_run.py
 runs/
+c4p-reana-creds
