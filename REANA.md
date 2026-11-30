@@ -2,31 +2,23 @@
 
 The FCC-ee e+e- -> Z(mu+mu-)H(bb) chain is described in [CWL](https://www.commonwl.org/)
 (`cwlVersion: v1.0`, the version REANA's cwltool 3.1.20210628163208 runs). CWL is the only
-workflow description in this repository. Submit from the repository root:
-
-| REANA specification | Where | What it runs |
-|---|---|---|
-| [`reana-cwl.yaml`](reana-cwl.yaml) | reana.cern.ch (Kubernetes) | [`workflows/cwl/gentoana.cwl`](workflows/cwl/gentoana.cwl) with [`gentoana-job.yml`](workflows/cwl/gentoana-job.yml) |
-| [`reana-c4p.yaml`](reana-c4p.yaml) | Compute4PUNCH | the same, wrapped by [`workflows/cwl/c4p.cwl`](workflows/cwl/c4p.cwl) (wlcg-wn image, `compute4punch` backend) |
+workflow description in this repository. [`reana-cwl.yaml`](reana-cwl.yaml) runs
+[`workflows/cwl/gentoana.cwl`](workflows/cwl/gentoana.cwl) with
+[`gentoana-job.yml`](workflows/cwl/gentoana-job.yml); submit it from the repository root:
 
 ```bash
-reana-client run -w gentoana-zh-cwl -f reana-cwl.yaml
+reana-client run -w gentoana-zh -f reana-cwl.yaml
 ```
 
 ## Status
 
-On reana.cern.ch (CWL engine 0.9.4, cwltool 3.1.20210628163208) reconstruction, analysis and
-plots have run from generator-level records; the generation steps (WHIZARD, Pythia) have not
-run on REANA yet. On Compute4PUNCH every job is held at input transfer: REANA lists each
-directory of the workspace in `transfer_input_files`, which HTCondor's
-`preserve_relative_paths` mishandles for nested directories (reported to REANA and HTCondor).
-Stage-out to Storage4PUNCH has been tested against a local WebDAV server only; `root://`
+The whole chain has run on reana.cern.ch (CWL engine 0.9.4, cwltool 3.1.20210628163208), from
+WHIZARD to the plots. Stage-out to Storage4PUNCH has been tested against a local WebDAV server only; `root://`
 locations are untested (the committed records are all https).
 
 ## The workflows
 
-Every tool runs in `ghcr.io/key4hep/key4hep-images/alma9` (on Compute4PUNCH in `wlcg-wn`, the
-only image on its allowlist, set by `c4p.cwl`); Key4hep and the FCCAnalyses process
+Every tool runs in `ghcr.io/key4hep/key4hep-images/alma9`; Key4hep and the FCCAnalyses process
 dictionaries come from CVMFS (`sw.hsf.org`, `fcc.cern.ch`, switched on by
 `workflow.resources.cvmfs`), set up by [`k4env.sh`](Analysis/ee/reana/k4env.sh) with the
 `key4hep_release` parameter.

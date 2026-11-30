@@ -344,7 +344,7 @@ def test_job_files_are_uploaded_by_the_spec(entry):
         assert loc in files or any(loc == d or loc.startswith(d + "/") for d in dirs), loc
 
 
-@pytest.mark.parametrize("name", ["reana-cwl.yaml", "reana-c4p.yaml"])
+@pytest.mark.parametrize("name", ["reana-cwl.yaml"])
 def test_reana_specs_validate(name):
     if shutil.which("uvx") is None:
         pytest.skip("uvx is not available, cannot run reana-client validate")
@@ -441,7 +441,7 @@ def test_product_bundle_names_are_distinct_and_not_out():
     assert not set(names) & set(samples)
 
 
-@pytest.mark.parametrize("name", ["reana-cwl.yaml", "reana-c4p.yaml"])
+@pytest.mark.parametrize("name", ["reana-cwl.yaml"])
 def test_declared_outputs_are_what_cwltool_produces(name):
     # final Directory outputs are relocated by basename: one directory per sample (the
     # reconstructed bundles) and the product bundles
@@ -551,35 +551,3 @@ def test_reco_stage1_stage2_chain_with_fake_key4hep(tmp_path):
     based = [i["@id"] for i in records.dataset(s2_doc)["isBasedOn"]]
     assert reco_id in based and records.dataset(s1_doc)["identifier"] in based
     assert [f.name for f in records.files(s2_doc)] == ["out.root"]
-
-
-def test_c4p_wraps_gentoana_unchanged():
-    # reana-c4p.yaml runs c4p.cwl: gentoana.cwl as one step, with the same interface, every
-    # job sent to compute4punch in wlcg-wn, and the same job file apart from the spec
-    c4p = load(CWL / "c4p.cwl")
-    wf = load(GENTOANA)
-    assert c4p["inputs"] == wf["inputs"]
-    assert {k: v["type"] for k, v in c4p["outputs"].items()} == \
-        {k: v["type"] for k, v in wf["outputs"].items()}
-    step = c4p["steps"]["gentoana"]
-    assert step["run"] == "gentoana.cwl"
-    assert step["in"] == {k: k for k in wf["inputs"]} and step["out"] == list(wf["outputs"])
-    assert all(v["outputSource"] == "gentoana/" + k for k, v in c4p["outputs"].items())
-    assert c4p["hints"]["reana"]["compute_backend"] == "compute4punch"
-    # a requirement, so that it takes precedence over the tools' image hint
-    assert c4p["requirements"]["DockerRequirement"]["dockerPull"] == \
-        "gitlab-p4n.aip.de:5005/compute4punch/container-stacks/wlcg-wn:latest"
-    for f in tool_files() + [ANALYSIS, CWL / "generate.cwl"]:
-        assert "DockerRequirement" not in load(f).get("requirements", {}), f.name
-    job = yaml.safe_load((CWL / "c4p-job.yml").read_text())
-    ref = yaml.safe_load((CWL / "gentoana-job.yml").read_text())
-    assert job["spec"]["location"] == "workflows/cwl/c4p.cwl"
-    job["spec"] = ref["spec"]
-    assert job == ref
-    spec = yaml.safe_load((ROOT / "reana-c4p.yaml").read_text())
-    cern = yaml.safe_load((ROOT / "reana-cwl.yaml").read_text())
-    assert spec["workflow"] == {"type": "cwl", "file": "workflows/cwl/c4p.cwl"}
-    assert spec["inputs"]["parameters"] == {"input": "workflows/cwl/c4p-job.yml"}
-    assert spec["inputs"]["directories"] == cern["inputs"]["directories"]
-    assert spec["inputs"]["files"] == cern["inputs"]["files"]
-    assert spec["outputs"] == cern["outputs"]

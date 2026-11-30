@@ -17,15 +17,13 @@ with `fccanalysis` (stage 1, cut-variable shapes, stage 2, plots). Every produci
 the record of its product, chained to the records of its inputs.
 
 ```
-reana-client run -w gentoana-zh-cwl -f reana-cwl.yaml    # reana.cern.ch
-reana-client run -w gentoana-zh-c4p -f reana-c4p.yaml    # Compute4PUNCH
+reana-client run -w gentoana-zh -f reana-cwl.yaml
 ```
 
 ## Status
 
-Reconstruction, analysis and plots have run on reana.cern.ch; the generation steps have not
-run on REANA yet. On Compute4PUNCH every job is held at input transfer by a REANA/HTCondor bug
-(reported). Details: [REANA.md](REANA.md).
+The whole chain, from WHIZARD to the plots, has run on reana.cern.ch. Details:
+[REANA.md](REANA.md).
 
 Tests: `uv run --no-project --python 3.9 --with pytest --with pyyaml --with rocrate pytest tests`.
 
