@@ -59,14 +59,14 @@ arguments:
 inputs:
   tools:
     type: Directory
-    doc: Analysis/ee/reana (k4env.sh)
+    doc: lib (k4env.sh)
   key4hep_release: string
   seed:
     type: int
     doc: WHIZARD random seed
   card:
     type: File
-    doc: WHIZARD steering card (Gen/ee/mumuH.sin)
+    doc: WHIZARD steering card (gen/mumuH.sin)
 
 outputs:
   lhe:

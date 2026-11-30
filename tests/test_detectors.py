@@ -4,7 +4,7 @@ import records
 import stage_in
 
 ROOT = Path(__file__).resolve().parent.parent
-IDEA = ROOT / "Analysis" / "ee" / "detectors" / "IDEA"
+IDEA = ROOT / "detectors" / "IDEA"
 
 
 def test_idea_record_loads_and_stages(tmp_path):

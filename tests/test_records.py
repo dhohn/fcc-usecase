@@ -83,7 +83,7 @@ def test_based_on_accessor():
 
 def test_producer_and_extra_physics():
     action = {"repository": "https://github.com/x/y", "commit": "c" * 40,
-              "spec": "reana.yaml", "step": "sim-delphes", "output_path": "Analysis/ee/inputs/s/",
+              "spec": "reana.yaml", "step": "sim-delphes", "output_path": "inputs/s/",
               "image": "img:1", "parameters": {"whizard_seed": 4711, "name": "s"},
               "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-01T01:00:00Z"}
     doc = records.build_record(

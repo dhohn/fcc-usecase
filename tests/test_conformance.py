@@ -65,9 +65,9 @@ def test_run_record_validates(chain, dav, tmp_path):
     (bundle / "sig.edm4hep.root").write_bytes(b"signal bytes")
     assert stage_out.main([
         "--url", dav.url + "/store", "--name", "sig", "--kind", "sample", "--samples",
-        "Analysis/ee/samples.json", "--bundle-out", str(bundle), "--spec", "reana.yaml",
+        "samples.json", "--bundle-out", str(bundle), "--spec", "reana.yaml",
         "--step", "reco",
-        "--image", "img:1", "--run-id", "run1", "--definition-file", "Gen/ee/mumuH.sin",
+        "--image", "img:1", "--run-id", "run1", "--definition-file", "gen/mumuH.sin",
         "--param", "key4hep_release=2026-04-08"]) == 0
     doc = json.loads((bundle / "record.json").read_text())
     root = records.dataset(doc)
@@ -85,7 +85,7 @@ def test_run_record_validates(chain, dav, tmp_path):
 
 
 def test_source_records_claim_no_run_profile(tmp_path):
-    for p in sorted((ROOT / "Analysis" / "ee").glob("**/*-ro-crate-metadata.json")):
+    for p in sorted(ROOT.glob("*/**/*-ro-crate-metadata.json")):
         root = records.dataset(json.loads(p.read_text()))
         text = json.dumps(root.get("conformsTo"))
         assert "wfrun" not in text, p

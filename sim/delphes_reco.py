@@ -7,7 +7,7 @@
 # the workflow already uses for --IOSvc.Output= and --EventDataSvc.input=).
 # No argparse is used, so nothing can clash with k4run's own option parser.
 #
-#   k4run Sim/ee/reana/delphes_reco.py \
+#   k4run sim/delphes_reco.py \
 #       --EventDataSvc.input=GEN_FILE \
 #       --OutputWriter.filename=RECO_FILE \
 #       --k4SimDelphesAlg.DelphesCard=CARD \
@@ -15,7 +15,7 @@
 #
 # CARD and SETTINGS come from a detector record staged with
 #   stage_in.py --bundle <record> <dir>   (-> <dir>/delphes_card.tcl, <dir>/output_settings.tcl)
-# (the stage-in-detector step of workflows/cwl/design.cwl). The card and the output
+# (the stage-in-detector step of workflow/design.cwl). The card and the output
 # settings have no default here: a missing override leaves them unset (to k4SimDelphesAlg's
 # own empty default, which Delphes cannot read), instead of silently using some other card.
 from Gaudi.Configuration import *

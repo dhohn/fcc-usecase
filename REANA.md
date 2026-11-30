@@ -2,12 +2,12 @@
 
 The FCC-ee e+e- -> Z(mu+mu-)H(bb) chain is described in [CWL](https://www.commonwl.org/)
 (`cwlVersion: v1.0`, the version REANA's cwltool 3.1.20210628163208 runs). CWL is the only
-workflow description in this repository. [`reana-cwl.yaml`](reana-cwl.yaml) runs
-[`workflows/cwl/gentoana.cwl`](workflows/cwl/gentoana.cwl) with
-[`gentoana-job.yml`](workflows/cwl/gentoana-job.yml); submit it from the repository root:
+workflow description in this repository. [`reana.yaml`](reana.yaml) runs
+[`workflow/gentoana.cwl`](workflow/gentoana.cwl) with
+[`gentoana-job.yml`](workflow/gentoana-job.yml); submit it from the repository root:
 
 ```bash
-reana-client run -w gentoana-zh -f reana-cwl.yaml
+reana-client run -w gentoana-zh -f reana.yaml
 ```
 
 ## Status
@@ -20,7 +20,7 @@ locations are untested (the committed records are all https).
 
 Every tool runs in `ghcr.io/key4hep/key4hep-images/alma9`; Key4hep and the FCCAnalyses process
 dictionaries come from CVMFS (`sw.hsf.org`, `fcc.cern.ch`, switched on by
-`workflow.resources.cvmfs`), set up by [`k4env.sh`](Analysis/ee/reana/k4env.sh) with the
+`workflow.resources.cvmfs`), set up by [`k4env.sh`](lib/k4env.sh) with the
 `key4hep_release` parameter.
 
 ```
@@ -33,7 +33,7 @@ gentoana.cwl
     stage1 -> cut-variable-shapes -> stage2 -> plots
 ```
 
-The tools are in [`workflows/cwl/tools/`](workflows/cwl/tools). `analysis.cwl` names its bundle
+The tools are in [`workflow/tools/`](workflow/tools). `analysis.cwl` names its bundle
 outputs `*_bundle` and `gentoana.cwl` its step `reco-ana`, not `analysis`: `cwltool --pack`
 confuses a step or output with an input of the same id.
 
@@ -67,7 +67,7 @@ sample named after it (`outputs/<sample>`, the names in `samples.json`), and the
 bundles `stage1`, `shapes`, `stage2` and `plots`. cwltool names a final directory output by its
 basename, so every product tool writes a bundle directory of its own name; the generator-level
 signal bundle is internal (its name is the reconstructed bundle's). The analysis scripts in
-[`Analysis/ee/analysis/`](Analysis/ee/analysis) take their paths from `ANA_*`-style environment
+[`analysis/`](analysis) take their paths from `ANA_*`-style environment
 variables set by the tools and fail naming the variable when one is unset.
 
 ### Parameters
@@ -80,20 +80,20 @@ Set in the job file, or `reana-client run -p name=value` for the scalars except 
 - `whizard_seed` (4711), `pythia_seed` (4712): full chain only
 - `stage_out_url` (default empty): Storage4PUNCH base URL for publishing; empty uploads nothing
 - `git_commit` (default empty): commit of the files you submit, recorded for reproducibility
-- `detector`: a directory of `Analysis/ee/detectors/`, see below
+- `detector`: a directory of `detectors/`, see below
 
 ## Samples as data records
 
 A sample is a record, not a URL in a script. Each sample has a record in
-[`Analysis/ee/records/`](Analysis/ee/records), named `<name>-ro-crate-metadata.json`: a flat
+[`records/`](records), named `<name>-ro-crate-metadata.json`: a flat
 [RO-Crate](https://www.researchobject.org/ro-crate/) 1.2 file (JSON-LD) that ro-crate-py loads.
 It holds the identifier (`fcc-tutorial:<name>`), the physics metadata (`crossSection` in pb,
 `ecm`, `kfactor`, `matchingEfficiency`, `numberOfEvents`, `detector`, `reaction`), the files with
 size and `sha256`, and every location the files can be fetched from.
-[`Analysis/ee/samples.json`](Analysis/ee/samples.json) says which samples the analysis uses
+[`samples.json`](samples.json) says which samples the analysis uses
 (`role`, `group`, `record`, and the generator-level `gen` record).
 
-[`stage_in.py`](Analysis/ee/reana/stage_in.py) downloads a record's files, trying the locations in
+[`stage_in.py`](lib/stage_in.py) downloads a record's files, trying the locations in
 order and checking size and `sha256` before a file is moved into place, so a failed download
 leaves nothing behind. `--bundle RECORD DIR` writes a bundle (files plus `record.json`); with
 `--key gen` it stages the generator-level files of a sample. It rejects file names that would
@@ -113,13 +113,13 @@ reana-client secrets-add --env S4P_TOKEN=<token>
 reana-client secrets-add --env S4P_TOKEN_HOSTS=<host of stage_out_url, e.g. host.example:443>
 ```
 
-Your own files: [`make_record.py`](Analysis/ee/reana/make_record.py) hashes files and writes a
+Your own files: [`make_record.py`](lib/make_record.py) hashes files and writes a
 record (`--name`, `--location`, `--prop crossSection=...`, `--out`, files), then add the sample
 to `samples.json`.
 
 ### Generator records
 
-[`Analysis/ee/records/gen/`](Analysis/ee/records/gen) holds `wzp8_ee_mumuH_Hbb_ecm240`,
+[`records/gen/`](records/gen) holds `wzp8_ee_mumuH_Hbb_ecm240`,
 `p8_ee_WW_mumu_ecm240` and `p8_ee_ZZ_mumu_ecm240` (identifiers `fcc-tutorial:gen/<name>`, 10000
 events each). A reconstructed record is `isBasedOn` its generator record. The ZZ generator
 record has no cross section, and its link to `p8_ee_ZZ_mumubb_ecm240` is unverified: a ZZ reco
@@ -127,7 +127,7 @@ product carries `basedOnVerified=false` and a note.
 
 ### Detectors as records
 
-A detector is a record in `Analysis/ee/detectors/<DET>/` (`<DET>-ro-crate-metadata.json`,
+A detector is a record in `detectors/<DET>/` (`<DET>-ro-crate-metadata.json`,
 `delphes_card.tcl`, `output_settings.tcl`; identifier `fcc-tutorial:detector/<DET>`). The default
 is `IDEA`. The detector
 card the reconstruction uses can only come from the staged detector record: no workflow or tool
@@ -135,13 +135,13 @@ input names a card path, and the reco record's input records include the detecto
 was staged. To swap the detector, point `detector` of the job file at another directory (a
 change that re-runs from reconstruction on).
 
-[`Sim/ee/reana/delphes_reco.py`](Sim/ee/reana/delphes_reco.py) is the generic Delphes steering
+[`sim/delphes_reco.py`](sim/delphes_reco.py) is the generic Delphes steering
 file the reconstruction runs.
 
 ## Records of the products
 
 Every producing step (`gen-pythia`, `reco`, `stage1`, `cut-variable-shapes`, `stage2`, `plots`)
-writes the record of its product with [`stage_out.py`](Analysis/ee/reana/stage_out.py), into
+writes the record of its product with [`stage_out.py`](lib/stage_out.py), into
 the bundle as `record.json`. With `stage_out_url` set, the files and the record are also
 published to Storage4PUNCH (WebDAV) at `<stage_out_url>/<name>/<run-id>/`, which it refuses to
 overwrite; empty, nothing is uploaded and no token is needed.
@@ -172,5 +172,5 @@ uv run --no-project --python 3.9 --with pytest --with pyyaml --with rocrate pyte
 
 ## Running locally
 
-`cwltool workflows/cwl/gentoana.cwl - < workflows/cwl/gentoana-job.yml` from the
+`cwltool workflow/gentoana.cwl - < workflow/gentoana-job.yml` from the
 repository root runs the workflow without REANA; it needs CVMFS and the Key4hep image (x86_64).

@@ -60,26 +60,26 @@ arguments:
       exit 1
     fi
     genfile=$1
-    mkdir -p "$P/reco/$name" meta Sim/ee/reana workflows/cwl/tools
+    mkdir -p "$P/reco/$name" meta sim workflow/tools
     ln -s "$SAMPLES_JSON" meta/samples.json
     ln -s "$RECORDS" meta/records
-    ln -s "$STEERING" Sim/ee/reana/delphes_reco.py
-    ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
-    ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
-    ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
+    ln -s "$STEERING" sim/delphes_reco.py
+    ln -s "$SPEC" "workflow/$SPEC_NAME"
+    ln -s "$TOOL_CWL" "workflow/tools/$TOOL_CWL_NAME"
+    ln -sf "$WORKFLOW_CWL" "workflow/$WORKFLOW_CWL_NAME"
     bash "$TOOLS/k4env.sh" "$RELEASE" k4run "$STEERING" --EventDataSvc.input="$genfile" --OutputWriter.filename="$P/reco/$name/$name.edm4hep.root" --k4SimDelphesAlg.DelphesCard="$CARD" --k4SimDelphesAlg.DelphesOutputSettings="$OUTPUT_SETTINGS"
-    python3 "$TOOLS/stage_out.py" --location "reco/$name/" --url "$STAGE_OUT_URL" --step reco --kind sample --name "$name" --samples meta/samples.json --bundle-out "$P/reco/$name" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --fixed-seed "Delphes RandomSeed is set in the card of the detector record" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Sim/ee/reana/delphes_reco.py --input-bundle "$GEN_SAMPLE" --input-record "$DETECTOR_RECORD"
+    python3 "$TOOLS/stage_out.py" --location "reco/$name/" --url "$STAGE_OUT_URL" --step reco --kind sample --name "$name" --samples meta/samples.json --bundle-out "$P/reco/$name" --spec "workflow/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --fixed-seed "Delphes RandomSeed is set in the card of the detector record" --definition-file "workflow/tools/$TOOL_CWL_NAME" --definition-file "workflow/$WORKFLOW_CWL_NAME" --definition-file sim/delphes_reco.py --input-bundle "$GEN_SAMPLE" --input-record "$DETECTOR_RECORD"
     publish "reco/$name"
   - bash
 
 inputs:
   tools:
     type: Directory
-    doc: Analysis/ee/reana (k4env.sh, stage_out.py and the modules it imports)
+    doc: lib (k4env.sh, stage_out.py and the modules it imports)
   key4hep_release: string
   steering:
     type: File
-    doc: Sim/ee/reana/delphes_reco.py
+    doc: sim/delphes_reco.py
   gen_sample:
     type: Directory
     doc: Per-sample generator bundle, named after the sample
@@ -94,10 +94,10 @@ inputs:
     doc: The staged detector record, from stage-in-detector
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   records:
     type: Directory
-    doc: Analysis/ee/records, the sample records samples.json names
+    doc: records, the sample records samples.json names
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

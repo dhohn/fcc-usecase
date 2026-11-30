@@ -17,7 +17,22 @@ with `fccanalysis` (stage 1, cut-variable shapes, stage 2, plots). Every produci
 the record of its product, chained to the records of its inputs.
 
 ```
-reana-client run -w gentoana-zh -f reana-cwl.yaml
+reana-client run -w gentoana-zh -f reana.yaml
+```
+
+## Layout
+
+```
+reana.yaml      the REANA specification (CWL, reana.cern.ch)
+samples.json    the samples of the analysis and their records
+workflow/       gentoana.cwl -> generate.cwl, analysis.cwl; gentoana-job.yml; tools/*.cwl
+gen/            WHIZARD card, Pythia card and steering
+sim/            Delphes steering (delphes_reco.py)
+detectors/IDEA/ Delphes card and output settings, with their record
+analysis/       fccanalysis stage 1, cut-variable shapes, stage 2, plots
+records/        records of the samples (generator level in gen/) and the tagging model
+lib/            k4env.sh (Key4hep from CVMFS) and the record helpers (stage_in, stage_out, ...)
+tests/
 ```
 
 ## Status
@@ -33,7 +48,7 @@ This repository is adapted from the GenToAna tutorial by CERN and the GenToAna-T
 authors, [HEP-FCC/LiveSoftwareTutorials](https://github.com/HEP-FCC/LiveSoftwareTutorials)
 (commit [`f64ef1e`](https://github.com/HEP-FCC/LiveSoftwareTutorials/commit/f64ef1eb7133e2090c1b8f72187a8b1fac22eb8e)),
 copyright (c) 2026 CERN, licensed CC BY-SA 4.0. The generation cards and steering, the Delphes
-card and the analysis under `Gen/ee`, `Sim/ee` and `Analysis/ee` come from it; the tutorial's
+card and the analysis under `gen/`, `sim/`, `detectors/` and `analysis/` come from it; the tutorial's
 exercises, solutions and FCC-hh parts are not included here. Changes since: the CWL workflow
 and tools, the records of samples, detectors and products. See [CITATION.cff](CITATION.cff).
 
@@ -47,4 +62,4 @@ Section 5 of the license).
 
 The Delphes detector cards (`*.tcl`; their authors are named in each card's header) come
 from the [Delphes](https://github.com/delphes/delphes) project, which is distributed under
-the GNU GPL v3; `Analysis/ee/detectors/IDEA/delphes_card.tcl` is a copy of its IDEA card.
+the GNU GPL v3; `detectors/IDEA/delphes_card.tcl` is a copy of its IDEA card.

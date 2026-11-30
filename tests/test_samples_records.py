@@ -3,7 +3,7 @@ from pathlib import Path
 
 import records
 
-EE = Path(__file__).resolve().parent.parent / "Analysis" / "ee"
+EE = Path(__file__).resolve().parent.parent
 SAMPLES = json.loads((EE / "samples.json").read_text())["samples"]
 
 
@@ -30,7 +30,7 @@ def test_zz_link_marked_unverified():
 
 def test_samples_py_records_lists_record_paths():
     import subprocess, sys
-    out = subprocess.run([sys.executable, str(EE / "reana/samples.py"),
+    out = subprocess.run([sys.executable, str(EE / "lib/samples.py"),
                           str(EE / "samples.json"), "backgrounds", "--records"],
                          capture_output=True, text=True, check=True).stdout.split()
     assert [Path(p).name for p in out] == ["p8_ee_ZZ_mumubb_ecm240-ro-crate-metadata.json",

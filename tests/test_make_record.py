@@ -6,7 +6,7 @@ from pathlib import Path
 
 import records
 
-SCRIPT = Path(__file__).resolve().parent.parent / "Analysis" / "ee" / "reana" / "make_record.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "lib" / "make_record.py"
 
 
 def test_cli_writes_record(tmp_path):

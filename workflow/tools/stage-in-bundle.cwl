@@ -42,7 +42,7 @@ arguments:
 inputs:
   tools:
     type: Directory
-    doc: Analysis/ee/reana (stage_in.py and records.py)
+    doc: lib (stage_in.py and records.py)
   record:
     type: File
     doc: The record to stage in

@@ -1,10 +1,14 @@
 #!/usr/bin/env cwl-runner
-# cut-variable-shapes: shapes of the cut variables (Analysis/ee/analysis/cut_vars.py)
-# from the stage-1 ntuples, then the record of the shape plots. The output bundle is the
-# directory shapes/.
+# stage2: fccanalysis final analysis/stage2.py, then the record of the histograms.
+#
+# Reads the stage-1 bundle (ANA_INPUT_DIR) and each sample's cross section from
+# ANA_SAMPLE_META_DIR/<sample>.sample.json: the sample.json of every
+# reconstruction bundle (reco_samples, named after the sample) is linked there. The
+# record is chained to the stage-1 bundle and to every reconstruction bundle (the cross
+# sections come from them). The output bundle is the directory stage2/.
 cwlVersion: v1.0
 class: CommandLineTool
-label: cut-variable-shapes
+label: stage2
 
 hints:
   DockerRequirement:
@@ -40,31 +44,41 @@ arguments:
     cd "`mktemp -d "$O/.job-XXXXXX"`"
     P=$PWD/publish
     publish() { mkdir -p "$O/`dirname "$1"`"; mv "$P/$1" "$O/$1"; }
-    mkdir -p "$P/shapes" Analysis/ee workflows/cwl/tools
-    ln -s "$ANALYSIS" Analysis/ee/analysis
-    ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
-    ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
-    ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
-    export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$STAGE1" ANA_OUTPUT_DIR="$P/shapes"
-    bash "$TOOLS/k4env.sh" "$RELEASE" python3 "$ANALYSIS/cut_vars.py"
-    python3 "$TOOLS/stage_out.py" --location "shapes/" --url "$STAGE_OUT_URL" --step cut-variable-shapes --kind product --name cut-variable-shapes --bundle-out "$P/shapes" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/cut_vars.py --input-bundle "$STAGE1"
-    publish "shapes"
+    mkdir -p meta "$P/stage2" workflow/tools
+    for d in "$@"; do
+      ln -s "$d/sample.json" "meta/`basename "$d"`.sample.json"
+      shift
+      set -- "$@" --input-bundle "$d"
+    done
+    ln -s "$ANALYSIS" analysis
+    ln -s "$SPEC" "workflow/$SPEC_NAME"
+    ln -s "$TOOL_CWL" "workflow/tools/$TOOL_CWL_NAME"
+    ln -sf "$WORKFLOW_CWL" "workflow/$WORKFLOW_CWL_NAME"
+    export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$STAGE1" ANA_OUTPUT_DIR="$P/stage2" ANA_SAMPLE_META_DIR="$PWD/meta"
+    bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis final "$ANALYSIS/stage2.py"
+    python3 "$TOOLS/stage_out.py" --location "stage2/" --url "$STAGE_OUT_URL" --step stage2 --kind product --name stage2-histograms --bundle-out "$P/stage2" --spec "workflow/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflow/tools/$TOOL_CWL_NAME" --definition-file "workflow/$WORKFLOW_CWL_NAME" --definition-file analysis/stage2.py --definition-file analysis/functions.h --input-bundle "$STAGE1" "$@"
+    publish "stage2"
   - bash
 
 inputs:
+  reco_samples:
+    type: Directory[]
+    doc: Per-sample reconstruction bundles (their sample.json is read)
+    inputBinding:
+      position: 1
   tools:
     type: Directory
-    doc: Analysis/ee/reana (k4env.sh, stage_out.py and the modules it imports)
+    doc: lib (k4env.sh, stage_out.py and the modules it imports)
   analysis:
     type: Directory
-    doc: Analysis/ee/analysis
+    doc: analysis
   key4hep_release: string
   stage1:
     type: Directory
     doc: Stage-1 ntuples bundle
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run
@@ -82,8 +96,8 @@ inputs:
     default: ""
 
 outputs:
-  shapes:
+  stage2:
     type: Directory
-    doc: Bundle of the cut-variable shape plots (record.json inside)
+    doc: Bundle of the scaled histograms (record.json inside)
     outputBinding:
-      glob: shapes
+      glob: stage2

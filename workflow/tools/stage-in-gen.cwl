@@ -56,16 +56,16 @@ arguments:
 inputs:
   tools:
     type: Directory
-    doc: Analysis/ee/reana (stage_in.py, records.py, samples.py)
+    doc: lib (stage_in.py, records.py, samples.py)
   record:
     type: File
     doc: A generator-level record, one of the "gen" records of samples.json
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   records:
     type: Directory
-    doc: Analysis/ee/records
+    doc: records
 
 outputs:
   gen_sample:

@@ -17,24 +17,24 @@ hints:
 inputs:
   whizard_card:
     type: File
-    doc: Gen/ee/mumuH.sin
+    doc: gen/mumuH.sin
   pythia_steering:
     type: File
-    doc: Gen/ee/pythia_gen.py
+    doc: gen/pythia_gen.py
   pythia_card:
     type: File
-    doc: Gen/ee/mumuH_Hbb.cmd
+    doc: gen/mumuH_Hbb.cmd
   whizard_seed: int
   pythia_seed: int
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   records:
     type: Directory
-    doc: Analysis/ee/records, the generator-level record samples.json names
+    doc: records, the generator-level record samples.json names
   tools:
     type: Directory
-    doc: Analysis/ee/reana
+    doc: lib
   key4hep_release: string
   stage_out_url:
     type: string
@@ -44,10 +44,10 @@ inputs:
     default: ""
   cwl_generate:
     type: File
-    doc: This workflow file (workflows/cwl/generate.cwl), a definition file of the signal record
+    doc: This workflow file (workflow/generate.cwl), a definition file of the signal record
   cwl_gen_pythia:
     type: File
-    doc: workflows/cwl/tools/gen-pythia.cwl, a definition file of the signal record
+    doc: workflow/tools/gen-pythia.cwl, a definition file of the signal record
   spec:
     type: File
     doc: The workflow file the run is submitted with, recorded as the spec

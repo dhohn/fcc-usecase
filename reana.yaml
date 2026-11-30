@@ -2,7 +2,7 @@
 #
 # Generates the signal (WHIZARD, Pythia), stages the backgrounds in at generator
 # level and runs the analysis workflow on all three. The producing steps write
-# their records; see workflows/cwl/gentoana.cwl.
+# their records; see workflow/gentoana.cwl.
 #
 # Paths:
 #   - reana-client reads workflow.file and inputs.parameters.input relative to
@@ -13,7 +13,7 @@
 #   - the engine writes the job inputs to inputs.json at the workspace root,
 #     so the locations in gentoana-job.yml are relative to the workspace root (= repo
 #     root), and every such file must be uploaded here
-#   - workflows/cwl is uploaded too: newer REANA servers (0.95) re-pack the CWL
+#   - workflow is uploaded too: newer REANA servers (0.95) re-pack the CWL
 #     from the uploaded files when validating
 #
 # CVMFS: workflow.resources.cvmfs is the only switch; the CWL engine mounts the
@@ -25,26 +25,26 @@
 # stage2 and plots; the tools give each product bundle that unique name.
 #
 # Submit from the repository root:
-#   reana-client run -w gentoana-zh-cwl -f reana-cwl.yaml
+#   reana-client run -w gentoana-zh-cwl -f reana.yaml
 version: 0.9.0
 
 inputs:
   files:
-    - Analysis/ee/samples.json
+    - samples.json
   directories:
-    - Analysis/ee/reana
-    - Analysis/ee/analysis
-    - Analysis/ee/records
-    - Analysis/ee/detectors
-    - Gen/ee
-    - Sim/ee/reana
-    - workflows/cwl
+    - lib
+    - analysis
+    - records
+    - detectors
+    - gen
+    - sim
+    - workflow
   parameters:
-    input: workflows/cwl/gentoana-job.yml
+    input: workflow/gentoana-job.yml
 
 workflow:
   type: cwl
-  file: workflows/cwl/gentoana.cwl
+  file: workflow/gentoana.cwl
   resources:
     cvmfs:
       - sw.hsf.org

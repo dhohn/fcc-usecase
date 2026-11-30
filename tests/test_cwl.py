@@ -14,10 +14,10 @@ from run_fixture import (FAKE_K4ENV, fake_gen_bundle, load, run_tool,  # noqa: F
                          substitute)
 
 ROOT = Path(__file__).resolve().parent.parent
-CWL = ROOT / "workflows" / "cwl"
+CWL = ROOT / "workflow"
 TOOLS = CWL / "tools"
 ANALYSIS = CWL / "analysis.cwl"
-REANA = ROOT / "Analysis" / "ee" / "reana"
+REANA = ROOT / "lib"
 ZZ = "p8_ee_ZZ_mumubb_ecm240"
 IMAGE = "ghcr.io/key4hep/key4hep-images/alma9:latest"
 
@@ -96,12 +96,12 @@ def test_record_commands_name_analysis_steps():
         script = tool["arguments"][0]
         assert "--step %s " % step in script, step
         # the record's definition files include the tool's own CWL and the workflow's
-        assert '--definition-file "workflows/cwl/tools/$TOOL_CWL_NAME"' in script, step
-        assert '--definition-file "workflows/cwl/$WORKFLOW_CWL_NAME"' in script, step
+        assert '--definition-file "workflow/tools/$TOOL_CWL_NAME"' in script, step
+        assert '--definition-file "workflow/$WORKFLOW_CWL_NAME"' in script, step
         env = tool["requirements"]["EnvVarRequirement"]["envDef"]
         assert env["TOOL_CWL_NAME"] == "$(inputs.tool_cwl.basename)", step
         assert env["WORKFLOW_CWL_NAME"] == "$(inputs.workflow_cwl.basename)", step
-        assert "--bundle-out" in script and '--spec "workflows/cwl/$SPEC_NAME"' in script
+        assert "--bundle-out" in script and '--spec "workflow/$SPEC_NAME"' in script
         assert "--image " + IMAGE in script
         assert port in tool["outputs"]
         assert analysis["steps"][step]["out"] == [port]
@@ -117,13 +117,13 @@ def test_zz_marker_through_reco_record_step(tmp_path):
         '#!/bin/bash\nshift\nfor a in "$@"; do case "$a" in --OutputWriter.filename=*) '
         'printf fake-reco > "${a#*=}";; esac; done\n')
     gen = fake_gen_bundle(tmp_path / "in")
-    detector = ROOT / "Analysis/ee/detectors/IDEA"
+    detector = ROOT / "detectors/IDEA"
     values = {
         "tools": tools, "key4hep_release": "2026-04-08",
-        "steering": ROOT / "Sim/ee/reana/delphes_reco.py", "gen_sample": gen,
+        "steering": ROOT / "sim/delphes_reco.py", "gen_sample": gen,
         "card": detector / "delphes_card.tcl", "output_settings": detector / "output_settings.tcl",
         "detector_record": detector / "IDEA-ro-crate-metadata.json",
-        "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
+        "samples_json": ROOT / "samples.json", "records": ROOT / "records",
         "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
         "tool_cwl": TOOLS / "reco.cwl", "workflow_cwl": ANALYSIS,
     }
@@ -145,7 +145,7 @@ def test_zz_marker_through_reco_record_step(tmp_path):
     assert (out / "sample.json").is_file()
     assert sorted(f.name for f in records.files(doc)) == [ZZ + ".edm4hep.root"]
     files = json.loads(records.definition(doc)["text"])["files"]
-    assert "workflows/cwl/tools/reco.cwl" in files and "workflows/cwl/analysis.cwl" in files
+    assert "workflow/tools/reco.cwl" in files and "workflow/analysis.cwl" in files
 
 
 def test_reco_jobs_share_one_directory(tmp_path):
@@ -163,7 +163,7 @@ def test_reco_jobs_share_one_directory(tmp_path):
         'printf fake-reco > "${a#*=}";; esac; done\n'
         'ls ../reco 2>/dev/null | grep -q . && { echo "output visible before publish" >&2; exit 9; }\n'
         'exit 0\n')
-    detector = ROOT / "Analysis/ee/detectors/IDEA"
+    detector = ROOT / "detectors/IDEA"
     work = tmp_path / "shared"
     work.mkdir()
     tool = load(TOOLS / "reco.cwl")
@@ -173,10 +173,10 @@ def test_reco_jobs_share_one_directory(tmp_path):
         gen = fake_gen_bundle(tmp_path / ("in-" + sample), sample=sample)
         values = {
             "tools": tools, "key4hep_release": "2026-04-08",
-            "steering": ROOT / "Sim/ee/reana/delphes_reco.py", "gen_sample": gen,
+            "steering": ROOT / "sim/delphes_reco.py", "gen_sample": gen,
             "card": detector / "delphes_card.tcl", "output_settings": detector / "output_settings.tcl",
             "detector_record": detector / "IDEA-ro-crate-metadata.json",
-            "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
+            "samples_json": ROOT / "samples.json", "records": ROOT / "records",
             "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
             "tool_cwl": TOOLS / "reco.cwl", "workflow_cwl": ANALYSIS,
         }
@@ -205,13 +205,13 @@ def test_failed_job_leaves_no_output(tmp_path):
         '#!/bin/bash\nshift\nfor a in "$@"; do case "$a" in --OutputWriter.filename=*) '
         'printf partial > "${a#*=}";; esac; done\nexit 3\n')
     gen = fake_gen_bundle(tmp_path / "in")
-    detector = ROOT / "Analysis/ee/detectors/IDEA"
+    detector = ROOT / "detectors/IDEA"
     values = {
         "tools": tools, "key4hep_release": "2026-04-08",
-        "steering": ROOT / "Sim/ee/reana/delphes_reco.py", "gen_sample": gen,
+        "steering": ROOT / "sim/delphes_reco.py", "gen_sample": gen,
         "card": detector / "delphes_card.tcl", "output_settings": detector / "output_settings.tcl",
         "detector_record": detector / "IDEA-ro-crate-metadata.json",
-        "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
+        "samples_json": ROOT / "samples.json", "records": ROOT / "records",
         "spec": ANALYSIS, "stage_out_url": "", "git_commit": "",
         "tool_cwl": TOOLS / "reco.cwl", "workflow_cwl": ANALYSIS,
     }
@@ -229,7 +229,7 @@ def test_failed_job_leaves_no_output(tmp_path):
 @pytest.mark.parametrize("script", ["plots.py", "stage2.py", "stage1.py"])
 def test_fccanalysis_dirs_end_with_a_slash(script):
     # fccanalysis joins inputDir + name without a separator
-    src = (ROOT / "Analysis/ee/analysis" / script).read_text()
+    src = (ROOT / "analysis" / script).read_text()
     for name in ("ANA_INPUT_DIR", "ANA_OUTPUT_DIR"):
         assert 'env.require("%s").rstrip("/") + "/"' % name in src
 
@@ -257,7 +257,7 @@ def run_detector_stage_in(outdir, detector):
 def test_stage_in_detector_runs_on_idea_directory(tmp_path):
     if shutil.which("uvx") is None:
         pytest.skip("uvx is not available, cannot run cwltool")
-    r = run_detector_stage_in(tmp_path, ROOT / "Analysis/ee/detectors/IDEA")
+    r = run_detector_stage_in(tmp_path, ROOT / "detectors/IDEA")
     assert r.returncode == 0, r.stdout + r.stderr
     for name in ("delphes_card.tcl", "output_settings.tcl", "record.json"):
         assert (tmp_path / name).is_file()
@@ -280,7 +280,7 @@ def test_stage_in_detector_refuses_zero_or_two_records(tmp_path, n):
 # --- generate.cwl, the entry workflows and the REANA specs ------------------------------
 
 GENTOANA = CWL / "gentoana.cwl"
-ENTRY = {"gentoana.cwl": ("gentoana-job.yml", "reana-cwl.yaml")}
+ENTRY = {"gentoana.cwl": ("gentoana-job.yml", "reana.yaml")}
 
 
 @pytest.mark.parametrize("which", sorted(VALIDATORS))
@@ -332,18 +332,18 @@ def test_job_files_complete(entry):
 def test_job_files_are_uploaded_by_the_spec(entry):
     job_name, spec_name = ENTRY[entry]
     spec = load(ROOT / spec_name)
-    assert spec["workflow"]["type"] == "cwl" and spec["workflow"]["file"] == "workflows/cwl/" + entry
-    assert spec["inputs"]["parameters"]["input"] == "workflows/cwl/" + job_name
+    assert spec["workflow"]["type"] == "cwl" and spec["workflow"]["file"] == "workflow/" + entry
+    assert spec["inputs"]["parameters"]["input"] == "workflow/" + job_name
     files, dirs = spec["inputs"]["files"], spec["inputs"]["directories"]
-    for d in ("Analysis/ee/reana", "Analysis/ee/analysis", "Analysis/ee/records",
-              "Analysis/ee/detectors", "Gen/ee", "Sim/ee/reana", "workflows/cwl"):
+    for d in ("lib", "analysis", "records",
+              "detectors", "gen", "sim", "workflow"):
         assert d in dirs, d
-    assert "Analysis/ee/samples.json" in files
+    assert "samples.json" in files
     for loc in locations(load(CWL / job_name)):
         assert loc in files or any(loc == d or loc.startswith(d + "/") for d in dirs), loc
 
 
-@pytest.mark.parametrize("name", ["reana-cwl.yaml"])
+@pytest.mark.parametrize("name", ["reana.yaml"])
 def test_reana_specs_validate(name):
     if shutil.which("uvx") is None:
         pytest.skip("uvx is not available, cannot run reana-client validate")
@@ -354,8 +354,8 @@ def test_reana_specs_validate(name):
 
 
 def test_backgrounds_from_generator_level():
-    samples = json.loads((ROOT / "Analysis/ee/samples.json").read_text())["samples"]
-    expected = sorted("Analysis/ee/" + s["gen"] for s in samples.values() if s["role"] == "background")
+    samples = json.loads((ROOT / "samples.json").read_text())["samples"]
+    expected = sorted(s["gen"] for s in samples.values() if s["role"] == "background")
     job = load(CWL / "gentoana-job.yml")
     assert sorted(f["location"] for f in job["background_gen_records"]) == expected
 
@@ -371,10 +371,10 @@ def test_generator_record_step():
     script = tool["arguments"][0]
     assert "--step gen-pythia --kind sample" in script
     assert "--source-key gen" in script and "--bundle-out" in script
-    for f in ("Gen/ee/mumuH.sin", "Gen/ee/mumuH_Hbb.cmd", "Gen/ee/pythia_gen.py"):
+    for f in ("gen/mumuH.sin", "gen/mumuH_Hbb.cmd", "gen/pythia_gen.py"):
         assert "--definition-file " + f in script
-    assert '--definition-file "workflows/cwl/tools/$TOOL_CWL_NAME"' in script
-    assert '--definition-file "workflows/cwl/$WORKFLOW_CWL_NAME"' in script
+    assert '--definition-file "workflow/tools/$TOOL_CWL_NAME"' in script
+    assert '--definition-file "workflow/$WORKFLOW_CWL_NAME"' in script
     assert "gen_sample" in tool["outputs"]
     gen = load(CWL / "generate.cwl")
     assert gen["outputs"]["signal"]["outputSource"] == "gen-pythia/gen_sample"
@@ -396,13 +396,13 @@ def test_no_tool_hard_codes_an_entry_workflow():
         tool = load(TOOLS / (f + ".cwl"))
         assert tool["requirements"]["EnvVarRequirement"]["envDef"]["SPEC_NAME"] == "$(inputs.spec.basename)"
         script = tool["arguments"][0]
-        assert 'ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"' in script, f
+        assert 'ln -s "$SPEC" "workflow/$SPEC_NAME"' in script, f
 
 
 @pytest.mark.parametrize("entry", sorted(ENTRY))
 def test_job_spec_names_its_own_entry_workflow(entry):
     spec = load(CWL / ENTRY[entry][0])["spec"]
-    assert spec == {"class": "File", "location": "workflows/cwl/" + entry}
+    assert spec == {"class": "File", "location": "workflow/" + entry}
 
 
 # --- review fixes -----------------------------------------------------------------------
@@ -436,15 +436,15 @@ def test_product_tools_write_a_uniquely_named_bundle(tool):
 def test_product_bundle_names_are_distinct_and_not_out():
     names = list(PRODUCT_DIRS.values())
     assert len(set(names)) == len(names) and "out" not in names
-    samples = json.loads((ROOT / "Analysis/ee/samples.json").read_text())["samples"]
+    samples = json.loads((ROOT / "samples.json").read_text())["samples"]
     assert not set(names) & set(samples)
 
 
-@pytest.mark.parametrize("name", ["reana-cwl.yaml"])
+@pytest.mark.parametrize("name", ["reana.yaml"])
 def test_declared_outputs_are_what_cwltool_produces(name):
     # final Directory outputs are relocated by basename: one directory per sample (the
     # reconstructed bundles) and the product bundles
-    samples = json.loads((ROOT / "Analysis/ee/samples.json").read_text())["samples"]
+    samples = json.loads((ROOT / "samples.json").read_text())["samples"]
     expected = sorted("outputs/" + n for n in list(samples) + list(PRODUCT_DIRS.values()))
     assert sorted(load(ROOT / name)["outputs"]["directories"]) == expected
 
@@ -455,7 +455,7 @@ def test_final_outputs_have_no_basename_clash():
     assert "signal" not in load(GENTOANA)["outputs"]
     assert sorted(load(GENTOANA)["outputs"]) == sorted(
         ["whizard_log", "reco_samples", "stage1", "shapes", "stage2", "plots"])
-    assert "outputs/mumuH.log" in load(ROOT / "reana-cwl.yaml")["outputs"]["files"]
+    assert "outputs/mumuH.log" in load(ROOT / "reana.yaml")["outputs"]["files"]
 
 
 def producing_tools():
@@ -481,20 +481,20 @@ def test_definition_cwl_files_are_wired_from_the_job(entry):
         # entry workflow passes the analysis inputs straight through, the job names the files
         assert entry_wf["steps"]["reco-ana"]["in"][tool_in] == tool_in
         assert entry_wf["steps"]["reco-ana"]["in"][wf_in] == wf_in
-        assert job[tool_in]["location"] == "workflows/cwl/tools/" + tool_file
-        assert job[wf_in]["location"] == "workflows/cwl/" + wf_file
+        assert job[tool_in]["location"] == "workflow/tools/" + tool_file
+        assert job[wf_in]["location"] == "workflow/" + wf_file
     if entry == "gentoana.cwl":
         gen = load(CWL / "generate.cwl")["steps"]["gen-pythia"]["in"]
         assert gen["tool_cwl"] == "cwl_gen_pythia" and gen["workflow_cwl"] == "cwl_generate"
         wf = entry_wf["steps"]["generate"]["in"]
         assert wf["cwl_gen_pythia"] == "cwl_gen_pythia" and wf["cwl_generate"] == "cwl_generate"
-        assert job["cwl_gen_pythia"]["location"] == "workflows/cwl/tools/gen-pythia.cwl"
-        assert job["cwl_generate"]["location"] == "workflows/cwl/generate.cwl"
+        assert job["cwl_gen_pythia"]["location"] == "workflow/tools/gen-pythia.cwl"
+        assert job["cwl_generate"]["location"] == "workflow/generate.cwl"
 
 
 def test_gentoana_job_background_records_equal_those_of_samples_json():
-    samples = json.loads((ROOT / "Analysis/ee/samples.json").read_text())["samples"]
-    gen = {"Analysis/ee/" + s["gen"] for s in samples.values() if s["role"] == "background"}
+    samples = json.loads((ROOT / "samples.json").read_text())["samples"]
+    gen = {s["gen"] for s in samples.values() if s["role"] == "background"}
     listed = [f["location"] for f in load(CWL / "gentoana-job.yml")["background_gen_records"]]
     assert len(listed) == len(set(listed)) and set(listed) == gen
 
@@ -503,7 +503,7 @@ def test_stage1_include_is_the_header_file():
     script = load(TOOLS / "stage1.cwl")["arguments"][0]
     m = re.search(r'ANA_INCLUDE="([^"]*)"', script)
     assert m and m.group(1) == "$ANALYSIS/functions.h"
-    assert (ROOT / "Analysis/ee/analysis/functions.h").is_file()
+    assert (ROOT / "analysis/functions.h").is_file()
 
 
 def test_reco_stage1_stage2_chain_with_fake_key4hep(tmp_path):
@@ -515,13 +515,13 @@ def test_reco_stage1_stage2_chain_with_fake_key4hep(tmp_path):
     for p in REANA.glob("*.py"):
         (tools / p.name).symlink_to(p)
     (tools / "k4env.sh").write_text(FAKE_K4ENV)
-    detector = ROOT / "Analysis/ee/detectors/IDEA"
-    common = {"tools": tools, "key4hep_release": "2026-04-08", "analysis": ROOT / "Analysis/ee/analysis",
-              "samples_json": ROOT / "Analysis/ee/samples.json", "records": ROOT / "Analysis/ee/records",
+    detector = ROOT / "detectors/IDEA"
+    common = {"tools": tools, "key4hep_release": "2026-04-08", "analysis": ROOT / "analysis",
+              "samples_json": ROOT / "samples.json", "records": ROOT / "records",
               "spec": GENTOANA,
               "workflow_cwl": ANALYSIS, "stage_out_url": "", "git_commit": ""}
     gen = fake_gen_bundle(tmp_path / "in")
-    reco_work = run_tool("reco", dict(common, steering=ROOT / "Sim/ee/reana/delphes_reco.py",
+    reco_work = run_tool("reco", dict(common, steering=ROOT / "sim/delphes_reco.py",
                                       gen_sample=gen, card=detector / "delphes_card.tcl",
                                       output_settings=detector / "output_settings.tcl",
                                       detector_record=detector / "IDEA-ro-crate-metadata.json",
@@ -546,7 +546,7 @@ def test_reco_stage1_stage2_chain_with_fake_key4hep(tmp_path):
         phys = records.physics(doc)
         assert phys["basedOnVerified"] is False and phys["basedOnNote"]
         files = json.loads(records.definition(doc)["text"])["files"]
-        assert "workflows/cwl/tools/%s.cwl" % tool in files and "workflows/cwl/analysis.cwl" in files
+        assert "workflow/tools/%s.cwl" % tool in files and "workflow/analysis.cwl" in files
     based = [i["@id"] for i in records.dataset(s2_doc)["isBasedOn"]]
     assert reco_id in based and records.dataset(s1_doc)["identifier"] in based
     assert [f.name for f in records.files(s2_doc)] == ["out.root"]

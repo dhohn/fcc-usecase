@@ -1,5 +1,5 @@
 {
-  "_doc": "Samples for the ZH -> mumubb analysis. Read by the analysis scripts in analysis/ and the REANA workflows (reana/samples.py). Each sample's record (an RO-Crate in records/) holds its cross section (pb), files and download locations; stage-in writes inputs/<name>.sample.json from it. `gen` is the generator-level record (the reco record's isBasedOn points at it); `stage_in.py --key gen` stages those files instead. The ZZ link (p8_ee_ZZ_mumubb -> p8_ee_ZZ_mumu) is unverified, as its record says.",
+  "_doc": "Samples for the ZH -> mumubb analysis. Read by the analysis scripts in analysis/ and the REANA workflow (lib/samples.py). Each sample's record (an RO-Crate in records/) holds its cross section (pb), files and download locations; stage-in writes inputs/<name>.sample.json from it. `gen` is the generator-level record (the reco record's isBasedOn points at it); `stage_in.py --key gen` stages those files instead. The ZZ link (p8_ee_ZZ_mumubb -> p8_ee_ZZ_mumu) is unverified, as its record says.",
   "samples": {
     "wzp8_ee_mumuH_Hbb_ecm240": {
       "role": "signal",

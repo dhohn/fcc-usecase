@@ -2,7 +2,7 @@
 # stage-in-detector: stage the files of the detector record in. The record is the
 # only source of the Delphes configuration the reconstruction uses.
 #
-# The detector comes in as a Directory (e.g. Analysis/ee/detectors/IDEA) holding
+# The detector comes in as a Directory (e.g. detectors/IDEA) holding
 # its single *-ro-crate-metadata.json and the files it lists: the record has a
 # relative location, so its files must be mounted next to it, which a File input
 # does not guarantee. Records with absolute https locations (stage-in-bundle) can
@@ -53,11 +53,11 @@ arguments:
 inputs:
   tools:
     type: Directory
-    doc: Analysis/ee/reana (stage_in.py and records.py)
+    doc: lib (stage_in.py and records.py)
   detector:
     type: Directory
     doc: >-
-      Detector directory, e.g. Analysis/ee/detectors/IDEA: exactly one *-ro-crate-metadata.json
+      Detector directory, e.g. detectors/IDEA: exactly one *-ro-crate-metadata.json
       (the detector record) and the files it lists, which must include delphes_card.tcl and
       output_settings.tcl
 

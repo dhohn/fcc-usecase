@@ -14,7 +14,7 @@ import pytest
 import records
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-ANALYSIS = ROOT_DIR / "Analysis" / "ee" / "analysis"
+ANALYSIS = ROOT_DIR / "analysis"
 OLD_COMMIT = "919d606"
 
 EXPECTED_ENV = {
@@ -135,7 +135,7 @@ def test_stage1_physics_unchanged():
 
 def test_model_record_loads():
     from rocrate.rocrate import ROCrate
-    path = ROOT_DIR / "Analysis/ee/records/models/fccee_flavtagging_edm4hep_wc_v1-ro-crate-metadata.json"
+    path = ROOT_DIR / "records/models/fccee_flavtagging_edm4hep_wc_v1-ro-crate-metadata.json"
     doc = json.loads(path.read_text())
     assert records.dataset(doc)["identifier"] == "fcc-tutorial:model/fccee_flavtagging_edm4hep_wc_v1"
     files = records.files(doc)

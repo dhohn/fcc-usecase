@@ -174,7 +174,7 @@ def test_metadata_only_fetches_nothing(tmp_path, server):
 
 def test_failure_message_names_producer(tmp_path, server):
     action = {"repository": "https://github.com/x/y", "commit": "c" * 40,
-              "spec": "Analysis/ee/reana.yaml", "step": "sim", "output_path": "inputs/s/",
+              "spec": "lib.yaml", "step": "sim", "output_path": "inputs/s/",
               "image": "img:1", "parameters": {}, "start_time": "2026-01-01T00:00:00Z",
               "end_time": "2026-01-01T01:00:00Z"}
     sj, dest = setup_sample(tmp_path, [records.Location(server.url + "/pub/", False)],
@@ -182,7 +182,7 @@ def test_failure_message_names_producer(tmp_path, server):
     with pytest.raises(stage_in.StageInError) as e:
         stage_in.stage_sample(sj, dest, "s")
     msg = str(e.value)
-    assert "https://github.com/x/y" in msg and "c" * 40 in msg and "Analysis/ee/reana.yaml" in msg
+    assert "https://github.com/x/y" in msg and "c" * 40 in msg and "lib.yaml" in msg
 
 
 def test_root_url_uses_xrdcp(tmp_path, monkeypatch):

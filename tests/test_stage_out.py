@@ -13,7 +13,7 @@ from conftest import host_of
 
 SIN = b"process mumuH\n"
 SPEC = b"version: 0.9.0\n"
-DEF_FILES = ["Gen/ee/mumuH.sin"]
+DEF_FILES = ["gen/mumuH.sin"]
 ORIG_CONTENT = {"reaction": "R", "ecm": 240, "detector": "IDEA"}
 
 
@@ -95,12 +95,12 @@ def env(monkeypatch):
 def ws(tmp_path, monkeypatch):
     """A workspace: samples.json + original record, signal files, a definition file."""
     monkeypatch.chdir(tmp_path)
-    ee = tmp_path / "Analysis" / "ee"
+    ee = tmp_path
     (ee / "inputs" / "sig").mkdir(parents=True)
     (ee / "inputs" / "sig" / "sig.edm4hep.root").write_bytes(b"signal bytes")
     (tmp_path / "reana.yaml").write_bytes(SPEC)
-    (tmp_path / "Gen" / "ee").mkdir(parents=True)
-    (tmp_path / "Gen" / "ee" / "mumuH.sin").write_bytes(SIN)
+    (tmp_path / "gen").mkdir(parents=True)
+    (tmp_path / "gen" / "mumuH.sin").write_bytes(SIN)
     orig = records.build_record(
         "sig", "orig", [records.FileEntry("sig.edm4hep.root", 5, "00")],
         [records.Location("https://example.org/x/", False)],
@@ -117,7 +117,7 @@ def ws(tmp_path, monkeypatch):
 
 def run(dav, extra=(), commit="abcdef1", defs=DEF_FILES, params=("key4hep_release=2026-04-08",
                                                             "whizard_seed=1", "ncpus=4")):
-    argv = ["--url", dav.url + "/store", "--name", "sig", "--samples", "Analysis/ee/samples.json",
+    argv = ["--url", dav.url + "/store", "--name", "sig", "--samples", "samples.json",
             "--record-out", "records-out/sig-ro-crate-metadata.json", "--spec", "reana.yaml",
             "--step", "sim-delphes", "--image", "img:1", "--run-id", "run1"]
     if commit:
@@ -126,7 +126,7 @@ def run(dav, extra=(), commit="abcdef1", defs=DEF_FILES, params=("key4hep_releas
         argv += ["--param", p]
     for d in defs:
         argv += ["--definition-file", d]
-    argv += ["--raw-base", dav.url + "/raw"] + list(extra) + ["Analysis/ee/inputs/sig/sig.edm4hep.root"]
+    argv += ["--raw-base", dav.url + "/raw"] + list(extra) + ["inputs/sig/sig.edm4hep.root"]
     return stage_out.main(argv)
 
 
@@ -135,7 +135,7 @@ def record(ws):
 
 
 def test_publish_writes_record_with_provenance(ws, dav):
-    dav.raw["/raw/abcdef1/Gen/ee/mumuH.sin"] = SIN
+    dav.raw["/raw/abcdef1/gen/mumuH.sin"] = SIN
     dav.raw["/raw/abcdef1/reana.yaml"] = SPEC
     assert run(dav) == 0
     assert dav.bodies["/store/sig/run1/sig.edm4hep.root"] == b"signal bytes"
@@ -151,7 +151,7 @@ def test_publish_writes_record_with_provenance(ws, dav):
     assert [f.name for f in records.files(doc)] == ["sig.edm4hep.root"]
     assert "isBasedOn" not in records.dataset(doc)
     action = [e for e in doc["@graph"] if e.get("@type") == "CreateAction"][0]
-    assert action["location"] == "Analysis/ee/inputs/sig/" and "startTime" not in action
+    assert action["location"] == "inputs/sig/" and "startTime" not in action
     assert records.physics(doc)["reproducible"] is True
     # the token goes to the store only, never to the raw base
     raw = [a for m, p, a in dav.requests if p.startswith("/raw")]
@@ -159,7 +159,7 @@ def test_publish_writes_record_with_provenance(ws, dav):
 
 
 def test_based_on_lists_staged_in_samples_without_own(ws, dav):
-    inp = ws / "Analysis" / "ee" / "inputs"
+    inp = ws / "inputs"
     (inp / "bkg.sample.json").write_text(json.dumps({"name": "bkg", "record": "fcc-tutorial:bkg"}))
     (inp / "sig.sample.json").write_text(json.dumps({"name": "sig", "record": "fcc-tutorial:sig"}))
     assert run(dav) == 0
@@ -202,7 +202,7 @@ def test_reproducible_false_without_commit(ws, dav):
 
 
 def test_reproducible_false_on_mismatch_and_fetch_failure(ws, dav):
-    dav.raw["/raw/abcdef1/Gen/ee/mumuH.sin"] = b"different"
+    dav.raw["/raw/abcdef1/gen/mumuH.sin"] = b"different"
     assert run(dav) == 0
     phys = records.physics(record(ws))
     assert phys["reproducible"] is False and "mumuH.sin" in phys["reproducibleReason"]
@@ -219,13 +219,13 @@ def test_physics_copied_from_original_record(ws, dav):
     for k in ("crossSection", "kfactor", "matchingEfficiency", "ecm", "detector", "reaction",
               "finalStatePdgIds"):
         assert phys[k] == records.physics(
-            records.load_record("records/sig-ro-crate-metadata.json", ws / "Analysis/ee"))[k]
+            records.load_record("records/sig-ro-crate-metadata.json", ws))[k]
     assert "numberOfEvents" not in phys
 
 
 def _content(ws, dav):
     return stage_out.definition_content(
-        {"reaction": "R", "ecm": 240, "detector": "IDEA"}, ["Gen/ee/mumuH.sin"],
+        {"reaction": "R", "ecm": 240, "detector": "IDEA"}, ["gen/mumuH.sin"],
         {"key4hep_release": "2026-04-08", "whizard_seed": "1", "ncpus": "4"})
 
 
@@ -234,7 +234,7 @@ def test_definition_excludes_seeds_and_ncpus(ws, dav):
     doc = record(ws)
     content = json.loads(records.definition(doc)["text"])
     assert content["reaction"] == "R" and content["ecm"] == 240 and content["detector"] == "IDEA"
-    assert content["files"] == {"Gen/ee/mumuH.sin": records.sha256_file(ws / "Gen/ee/mumuH.sin")}
+    assert content["files"] == {"gen/mumuH.sin": records.sha256_file(ws / "gen/mumuH.sin")}
     assert content["parameters"] == {"key4hep_release": "2026-04-08"}
     assert records.definition(doc)["identifier"] == records.definition_id("sig", content)
     assert not any(p.get("name") == "relationType" for p in doc["@graph"])
@@ -245,12 +245,12 @@ def _make_original_with(ws, content, files):
                                [records.Location("https://example.org/x/", False)],
                                {"crossSection": 0.5, "ecm": 240, "detector": "IDEA",
                                 "reaction": "R"}, content)
-    (ws / "Analysis/ee/records/sig-ro-crate-metadata.json").write_text(json.dumps(doc))
+    (ws / "records/sig-ro-crate-metadata.json").write_text(json.dumps(doc))
 
 
 def test_variant_and_identical_relation(ws, dav):
     content = _content(ws, dav)
-    content["files"] = {"Gen/ee/mumuH.sin": records.sha256_file(ws / "Gen/ee/mumuH.sin")}
+    content["files"] = {"gen/mumuH.sin": records.sha256_file(ws / "gen/mumuH.sin")}
     content["parameters"] = {"key4hep_release": "2026-04-08"}
     content["step"], content["inputs"] = "sim-delphes", []  # every definition is chained
     # same definition, different file bytes -> variant
@@ -260,7 +260,7 @@ def test_variant_and_identical_relation(ws, dav):
     rel = [p for p in record(ws)["@graph"] if p.get("name") == "relationType"]
     assert rel[0]["value"] == "IsVariantFormOf" and rel[0]["valueReference"] == {"@id": "fcc-tutorial:sig"}
     # same definition, same bytes -> identical
-    sha = records.sha256_file(ws / "Analysis/ee/inputs/sig/sig.edm4hep.root")
+    sha = records.sha256_file(ws / "inputs/sig/sig.edm4hep.root")
     _make_original_with(ws, content, [records.FileEntry("sig.edm4hep.root", 12, sha)])
     dav.existing.clear()
     assert run(dav, extra=["--run-id", "run2"]) == 0
@@ -269,7 +269,7 @@ def test_variant_and_identical_relation(ws, dav):
 
 
 def test_reproducible_false_when_spec_differs(ws, dav):
-    dav.raw["/raw/abcdef1/Gen/ee/mumuH.sin"] = SIN
+    dav.raw["/raw/abcdef1/gen/mumuH.sin"] = SIN
     dav.raw["/raw/abcdef1/reana.yaml"] = b"version: other\n"
     assert run(dav) == 0
     phys = records.physics(record(ws))
@@ -293,7 +293,7 @@ def test_run_dir_405_is_fatal_parent_405_is_fine(ws, dav):
 
 
 def test_original_without_definition_fails_cleanly(ws, dav, capsys):
-    p = ws / "Analysis/ee/records/sig-ro-crate-metadata.json"
+    p = ws / "records/sig-ro-crate-metadata.json"
     doc = json.loads(p.read_text())
     for e in doc["@graph"]:
         e.pop("exampleOfWork", None)
@@ -356,14 +356,14 @@ def make_input(ws, name, content=None, physics=None, identifier=None):
 @pytest.fixture
 def chain(ws):
     """A sample.json for sig and a gen record + gen file."""
-    (ws / "Analysis/ee/inputs/sig.sample.json").write_text(json.dumps({"name": "sig"}))
+    (ws / "inputs/sig.sample.json").write_text(json.dumps({"name": "sig"}))
     gen = records.build_record(
         "sig", "gen", [records.FileEntry("sig.gen.edm4hep.root", 5, "00")],
         [records.Location("https://example.org/gen/", False)], {"ecm": 240},
         {"level": "generator", "reaction": "R", "ecm": 240}, identifier="fcc-tutorial:gen/sig")
-    (ws / "Analysis/ee/records/gen").mkdir()
-    (ws / "Analysis/ee/records/gen/sig-ro-crate-metadata.json").write_text(json.dumps(gen))
-    sj = ws / "Analysis/ee/samples.json"
+    (ws / "records/gen").mkdir()
+    (ws / "records/gen/sig-ro-crate-metadata.json").write_text(json.dumps(gen))
+    sj = ws / "samples.json"
     data = json.loads(sj.read_text())
     data["samples"]["sig"]["gen"] = "records/gen/sig-ro-crate-metadata.json"
     sj.write_text(json.dumps(data))
@@ -379,9 +379,9 @@ def step_run(dav, step="reco", kind="sample", inputs=(), bundles=(),
     d.mkdir(parents=True, exist_ok=True)
     (d / data).write_bytes(b"signal bytes")
     argv = ["--url", dav.url + "/store" if url else "", "--name", "sig", "--kind", kind,
-            "--samples", "Analysis/ee/samples.json", "--bundle-out", str(d), "--spec", "reana.yaml",
+            "--samples", "samples.json", "--bundle-out", str(d), "--spec", "reana.yaml",
             "--step", step,
-            "--image", "img:1", "--run-id", run_id, "--definition-file", "Gen/ee/mumuH.sin",
+            "--image", "img:1", "--run-id", run_id, "--definition-file", "gen/mumuH.sin",
             "--param", "key4hep_release=2026-04-08"]
     for i in inputs:
         argv += ["--input-record", i]
@@ -475,8 +475,8 @@ def test_detector_input_names_the_detector(chain, dav):
 
 def _sample_source(chain, physics):
     """Rewrite the committed source record of sample sig with extra physics."""
-    sj = json.loads((chain / "Analysis/ee/samples.json").read_text())
-    path = chain / "Analysis/ee" / sj["samples"]["sig"]["record"]
+    sj = json.loads((chain / "samples.json").read_text())
+    path = chain / sj["samples"]["sig"]["record"]
     doc = json.loads(path.read_text())
     ent = records.dataset(doc)
     props = ent.setdefault("additionalProperty", [])
@@ -559,7 +559,7 @@ def test_bundle_out_sample_writes_sample_json(chain, dav):
     d = chain / "outs"
     d.mkdir()
     (d / "sig.edm4hep.root").write_bytes(b"s")
-    argv = ["--url", "", "--name", "sig", "--samples", "Analysis/ee/samples.json",
+    argv = ["--url", "", "--name", "sig", "--samples", "samples.json",
             "--bundle-out", str(d), "--spec", "reana.yaml", "--step", "sim-delphes",
             "--image", "img:1", "--run-id", "r"]
     assert stage_out.main(argv) == 0
@@ -659,7 +659,7 @@ def test_no_marker_on_product_without_marked_inputs(chain, dav):
 
 
 def test_malformed_sample_entry_writes_nothing(chain, dav, capsys):
-    sj = chain / "Analysis/ee/samples.json"
+    sj = chain / "samples.json"
     data = json.loads(sj.read_text())
     del data["samples"]["sig"]["group"]
     sj.write_text(json.dumps(data))

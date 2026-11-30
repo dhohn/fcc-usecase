@@ -36,7 +36,7 @@ makefile
 # Downloaded ML model files (flavour tagging)
 *.onnx
 fccee_flavtagging_*.json
-!Analysis/ee/records/models/*-ro-crate-metadata.json
+!records/models/*-ro-crate-metadata.json
 
 # Python cache
 __pycache__/

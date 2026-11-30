@@ -1,5 +1,5 @@
 #!/usr/bin/env cwl-runner
-# stage1: fccanalysis run Analysis/ee/analysis/stage1.py, then the record of the ntuples.
+# stage1: fccanalysis run analysis/stage1.py, then the record of the ntuples.
 #
 # The scripts take every location from ANA_* environment variables. FCCAnalyses
 # expects ANA_INPUT_DIR/<sample>/*.root, so the per-sample reconstruction bundles
@@ -48,19 +48,19 @@ arguments:
     cd "`mktemp -d "$O/.job-XXXXXX"`"
     P=$PWD/publish
     publish() { mkdir -p "$O/`dirname "$1"`"; mv "$P/$1" "$O/$1"; }
-    mkdir -p inputs "$P/stage1" Analysis/ee workflows/cwl/tools
+    mkdir -p inputs "$P/stage1" workflow/tools
     for d in "$@"; do
       ln -s "$d" "inputs/`basename "$d"`"
       shift
       set -- "$@" --input-bundle "$d"
     done
-    ln -s "$ANALYSIS" Analysis/ee/analysis
-    ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
-    ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
-    ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
+    ln -s "$ANALYSIS" analysis
+    ln -s "$SPEC" "workflow/$SPEC_NAME"
+    ln -s "$TOOL_CWL" "workflow/tools/$TOOL_CWL_NAME"
+    ln -sf "$WORKFLOW_CWL" "workflow/$WORKFLOW_CWL_NAME"
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$PWD/inputs" ANA_OUTPUT_DIR="$P/stage1" ANA_INCLUDE="$ANALYSIS/functions.h" ANA_FLAVTAG_JSON="$MODEL/fccee_flavtagging_edm4hep_wc_v1.json" ANA_FLAVTAG_ONNX="$MODEL/fccee_flavtagging_edm4hep_wc_v1.onnx"
     bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis run "$ANALYSIS/stage1.py" --ncpus "$NCPUS"
-    python3 "$TOOLS/stage_out.py" --location "stage1/" --url "$STAGE_OUT_URL" --step stage1 --kind product --name stage1-ntuples --bundle-out "$P/stage1" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param ncpus="$NCPUS" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/stage1.py --definition-file Analysis/ee/analysis/functions.h --input-bundle "$MODEL" "$@"
+    python3 "$TOOLS/stage_out.py" --location "stage1/" --url "$STAGE_OUT_URL" --step stage1 --kind product --name stage1-ntuples --bundle-out "$P/stage1" --spec "workflow/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --param ncpus="$NCPUS" --definition-file "workflow/tools/$TOOL_CWL_NAME" --definition-file "workflow/$WORKFLOW_CWL_NAME" --definition-file analysis/stage1.py --definition-file analysis/functions.h --input-bundle "$MODEL" "$@"
     publish "stage1"
   - bash
 
@@ -72,10 +72,10 @@ inputs:
       position: 1
   tools:
     type: Directory
-    doc: Analysis/ee/reana (k4env.sh, stage_out.py and the modules it imports)
+    doc: lib (k4env.sh, stage_out.py and the modules it imports)
   analysis:
     type: Directory
-    doc: Analysis/ee/analysis
+    doc: analysis
   key4hep_release: string
   ncpus: int
   model:
@@ -83,7 +83,7 @@ inputs:
     doc: Staged flavour-tagging model bundle
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

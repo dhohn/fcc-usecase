@@ -14,7 +14,7 @@
 #
 # CWL v1.0: REANA runs cwltool 3.1.20210628163208. Per-step REANA settings are
 # `reana` hints on the steps of the sub-workflows; CVMFS comes from
-# workflow.resources.cvmfs of reana-cwl.yaml.
+# workflow.resources.cvmfs of reana.yaml.
 cwlVersion: v1.0
 class: Workflow
 label: gentoana-zh
@@ -27,13 +27,13 @@ requirements:
 inputs:
   whizard_card:
     type: File
-    doc: Gen/ee/mumuH.sin
+    doc: gen/mumuH.sin
   pythia_steering:
     type: File
-    doc: Gen/ee/pythia_gen.py
+    doc: gen/pythia_gen.py
   pythia_card:
     type: File
-    doc: Gen/ee/mumuH_Hbb.cmd
+    doc: gen/mumuH_Hbb.cmd
   whizard_seed: int
   pythia_seed: int
   background_gen_records:
@@ -41,25 +41,25 @@ inputs:
     doc: Generator-level records of the backgrounds of samples.json
   detector:
     type: Directory
-    doc: Detector directory, e.g. Analysis/ee/detectors/IDEA
+    doc: Detector directory, e.g. detectors/IDEA
   model_record:
     type: File
     doc: Record of the flavour-tagging model
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   records:
     type: Directory
-    doc: Analysis/ee/records
+    doc: records
   tools:
     type: Directory
-    doc: Analysis/ee/reana
+    doc: lib
   analysis:
     type: Directory
-    doc: Analysis/ee/analysis
+    doc: analysis
   reco_steering:
     type: File
-    doc: Sim/ee/reana/delphes_reco.py
+    doc: sim/delphes_reco.py
   spec:
     type: File
     doc: The workflow file the run is submitted with, recorded as the spec
@@ -67,28 +67,28 @@ inputs:
   ncpus: int
   cwl_analysis:
     type: File
-    doc: workflows/cwl/analysis.cwl
+    doc: workflow/analysis.cwl
   cwl_reco:
     type: File
-    doc: workflows/cwl/tools/reco.cwl
+    doc: workflow/tools/reco.cwl
   cwl_stage1:
     type: File
-    doc: workflows/cwl/tools/stage1.cwl
+    doc: workflow/tools/stage1.cwl
   cwl_cut_variable_shapes:
     type: File
-    doc: workflows/cwl/tools/cut-variable-shapes.cwl
+    doc: workflow/tools/cut-variable-shapes.cwl
   cwl_stage2:
     type: File
-    doc: workflows/cwl/tools/stage2.cwl
+    doc: workflow/tools/stage2.cwl
   cwl_plots:
     type: File
-    doc: workflows/cwl/tools/plots.cwl
+    doc: workflow/tools/plots.cwl
   cwl_generate:
     type: File
-    doc: workflows/cwl/generate.cwl
+    doc: workflow/generate.cwl
   cwl_gen_pythia:
     type: File
-    doc: workflows/cwl/tools/gen-pythia.cwl
+    doc: workflow/tools/gen-pythia.cwl
   stage_out_url:
     type: string
     default: ""

@@ -1,5 +1,5 @@
 #!/usr/bin/env cwl-runner
-# plots: fccanalysis "$O/plots" Analysis/ee/analysis/plots.py on the stage-2 histograms,
+# plots: fccanalysis "$O/plots" analysis/plots.py on the stage-2 histograms,
 # then the record of the plots. The output bundle is the directory plots/.
 cwlVersion: v1.0
 class: CommandLineTool
@@ -39,31 +39,31 @@ arguments:
     cd "`mktemp -d "$O/.job-XXXXXX"`"
     P=$PWD/publish
     publish() { mkdir -p "$O/`dirname "$1"`"; mv "$P/$1" "$O/$1"; }
-    mkdir -p "$P/plots" Analysis/ee workflows/cwl/tools
-    ln -s "$ANALYSIS" Analysis/ee/analysis
-    ln -s "$SPEC" "workflows/cwl/$SPEC_NAME"
-    ln -s "$TOOL_CWL" "workflows/cwl/tools/$TOOL_CWL_NAME"
-    ln -sf "$WORKFLOW_CWL" "workflows/cwl/$WORKFLOW_CWL_NAME"
+    mkdir -p "$P/plots" workflow/tools
+    ln -s "$ANALYSIS" analysis
+    ln -s "$SPEC" "workflow/$SPEC_NAME"
+    ln -s "$TOOL_CWL" "workflow/tools/$TOOL_CWL_NAME"
+    ln -sf "$WORKFLOW_CWL" "workflow/$WORKFLOW_CWL_NAME"
     export ANA_SAMPLES_JSON="$SAMPLES_JSON" ANA_INPUT_DIR="$STAGE2" ANA_OUTPUT_DIR="$P/plots"
     bash "$TOOLS/k4env.sh" "$RELEASE" fccanalysis plots "$ANALYSIS/plots.py"
-    python3 "$TOOLS/stage_out.py" --location "plots/" --url "$STAGE_OUT_URL" --step plots --kind product --name plots --bundle-out "$P/plots" --spec "workflows/cwl/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflows/cwl/tools/$TOOL_CWL_NAME" --definition-file "workflows/cwl/$WORKFLOW_CWL_NAME" --definition-file Analysis/ee/analysis/plots.py --input-bundle "$STAGE2"
+    python3 "$TOOLS/stage_out.py" --location "plots/" --url "$STAGE_OUT_URL" --step plots --kind product --name plots --bundle-out "$P/plots" --spec "workflow/$SPEC_NAME" --image ghcr.io/key4hep/key4hep-images/alma9:latest --git-commit "$GIT_COMMIT" --param key4hep_release="$RELEASE" --definition-file "workflow/tools/$TOOL_CWL_NAME" --definition-file "workflow/$WORKFLOW_CWL_NAME" --definition-file analysis/plots.py --input-bundle "$STAGE2"
     publish "plots"
   - bash
 
 inputs:
   tools:
     type: Directory
-    doc: Analysis/ee/reana (k4env.sh, stage_out.py and the modules it imports)
+    doc: lib (k4env.sh, stage_out.py and the modules it imports)
   analysis:
     type: Directory
-    doc: Analysis/ee/analysis
+    doc: analysis
   key4hep_release: string
   stage2:
     type: Directory
     doc: Stage-2 histograms bundle
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   spec:
     type: File
     doc: The workflow file, recorded as the spec of the run

@@ -2,14 +2,14 @@
 #
 # REANA writes this mapping to inputs.json at the workspace root, so every
 # File/Directory location is relative to the workspace root, i.e. the
-# repository root that reana-cwl.yaml is submitted from (not to this file). Run locally
+# repository root that reana.yaml is submitted from (not to this file). Run locally
 # from the repo root with the job on stdin so it resolves the same way:
-#   cwltool workflows/cwl/gentoana.cwl - < workflows/cwl/gentoana-job.yml
+#   cwltool workflow/gentoana.cwl - < workflow/gentoana-job.yml
 #
-# stage_out_url and git_commit: see reana-cwl.yaml. Scalars can be overridden with
+# stage_out_url and git_commit: see reana.yaml. Scalars can be overridden with
 # reana-client run -p key=value, except ncpus (an int; -p values arrive as
 # strings). Change the detector by pointing `detector` at another directory
-# of Analysis/ee/detectors.
+# of detectors.
 
 whizard_seed: 4711
 pythia_seed: 4712
@@ -20,66 +20,66 @@ git_commit: ""
 
 detector:
   class: Directory
-  location: Analysis/ee/detectors/IDEA
+  location: detectors/IDEA
 model_record:
   class: File
-  location: Analysis/ee/records/models/fccee_flavtagging_edm4hep_wc_v1-ro-crate-metadata.json
+  location: records/models/fccee_flavtagging_edm4hep_wc_v1-ro-crate-metadata.json
 samples_json:
   class: File
-  location: Analysis/ee/samples.json
+  location: samples.json
 records:
   class: Directory
-  location: Analysis/ee/records
+  location: records
 tools:
   class: Directory
-  location: Analysis/ee/reana
+  location: lib
 analysis:
   class: Directory
-  location: Analysis/ee/analysis
+  location: analysis
 reco_steering:
   class: File
-  location: Sim/ee/reana/delphes_reco.py
+  location: sim/delphes_reco.py
 # The workflow file the run is submitted with, recorded as the spec.
 spec:
   class: File
-  location: workflows/cwl/gentoana.cwl
+  location: workflow/gentoana.cwl
 # The CWL files that define the records (definition files of every product record).
 cwl_analysis:
   class: File
-  location: workflows/cwl/analysis.cwl
+  location: workflow/analysis.cwl
 cwl_reco:
   class: File
-  location: workflows/cwl/tools/reco.cwl
+  location: workflow/tools/reco.cwl
 cwl_stage1:
   class: File
-  location: workflows/cwl/tools/stage1.cwl
+  location: workflow/tools/stage1.cwl
 cwl_cut_variable_shapes:
   class: File
-  location: workflows/cwl/tools/cut-variable-shapes.cwl
+  location: workflow/tools/cut-variable-shapes.cwl
 cwl_stage2:
   class: File
-  location: workflows/cwl/tools/stage2.cwl
+  location: workflow/tools/stage2.cwl
 cwl_plots:
   class: File
-  location: workflows/cwl/tools/plots.cwl
+  location: workflow/tools/plots.cwl
 cwl_generate:
   class: File
-  location: workflows/cwl/generate.cwl
+  location: workflow/generate.cwl
 cwl_gen_pythia:
   class: File
-  location: workflows/cwl/tools/gen-pythia.cwl
+  location: workflow/tools/gen-pythia.cwl
 whizard_card:
   class: File
-  location: Gen/ee/mumuH.sin
+  location: gen/mumuH.sin
 pythia_steering:
   class: File
-  location: Gen/ee/pythia_gen.py
+  location: gen/pythia_gen.py
 pythia_card:
   class: File
-  location: Gen/ee/mumuH_Hbb.cmd
+  location: gen/mumuH_Hbb.cmd
 # The generator-level records of the backgrounds of samples.json
 background_gen_records:
   - class: File
-    location: Analysis/ee/records/gen/p8_ee_ZZ_mumu_ecm240-ro-crate-metadata.json
+    location: records/gen/p8_ee_ZZ_mumu_ecm240-ro-crate-metadata.json
   - class: File
-    location: Analysis/ee/records/gen/p8_ee_WW_mumu_ecm240-ro-crate-metadata.json
+    location: records/gen/p8_ee_WW_mumu_ecm240-ro-crate-metadata.json

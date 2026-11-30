@@ -14,7 +14,7 @@ import yaml
 import records
 
 ROOT = Path(__file__).resolve().parent.parent
-CWL = ROOT / "workflows" / "cwl"
+CWL = ROOT / "workflow"
 TOOLS = CWL / "tools"
 ZZ = "p8_ee_ZZ_mumubb_ecm240"
 
@@ -42,8 +42,8 @@ def fake_gen_bundle(dest, sample=ZZ, ecm=None):
     d = dest / sample
     d.mkdir(parents=True)
     data = b"fake generator events"
-    sj = json.loads((ROOT / "Analysis/ee/samples.json").read_text())
-    ref = ROOT / "Analysis/ee" / sj["samples"][sample]["gen"]
+    sj = json.loads((ROOT / "samples.json").read_text())
+    ref = ROOT / sj["samples"][sample]["gen"]
     doc = json.loads(ref.read_text())
     fname = "p8_ee_ZZ_mumu_ecm240.edm4hep.root" if sample == ZZ else sample + ".edm4hep.root"
     for e in doc["@graph"]:

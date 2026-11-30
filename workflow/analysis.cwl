@@ -36,7 +36,7 @@ inputs:
   detector:
     type: Directory
     doc: >-
-      Detector directory (e.g. Analysis/ee/detectors/IDEA) with its record and the files it
+      Detector directory (e.g. detectors/IDEA) with its record and the files it
       lists; the reconstruction is configured from it. Contract: the directory holds exactly
       one *-ro-crate-metadata.json (the detector record), and the record lists the files
       delphes_card.tcl (the Delphes card) and output_settings.tcl (the Delphes output
@@ -47,19 +47,19 @@ inputs:
     doc: Record of the flavour-tagging model
   samples_json:
     type: File
-    doc: Analysis/ee/samples.json
+    doc: samples.json
   records:
     type: Directory
-    doc: Analysis/ee/records, the sample records samples_json names
+    doc: records, the sample records samples_json names
   tools:
     type: Directory
-    doc: Analysis/ee/reana
+    doc: lib
   analysis:
     type: Directory
-    doc: Analysis/ee/analysis
+    doc: analysis
   reco_steering:
     type: File
-    doc: Sim/ee/reana/delphes_reco.py
+    doc: sim/delphes_reco.py
   spec:
     type: File
     doc: The workflow file the run is submitted with, recorded as the spec
@@ -71,22 +71,22 @@ inputs:
     doc: Cores for fccanalysis run
   cwl_analysis:
     type: File
-    doc: This workflow file (workflows/cwl/analysis.cwl), a definition file of every product record
+    doc: This workflow file (workflow/analysis.cwl), a definition file of every product record
   cwl_reco:
     type: File
-    doc: workflows/cwl/tools/reco.cwl, a definition file of the reco records
+    doc: workflow/tools/reco.cwl, a definition file of the reco records
   cwl_stage1:
     type: File
-    doc: workflows/cwl/tools/stage1.cwl, a definition file of the stage-1 record
+    doc: workflow/tools/stage1.cwl, a definition file of the stage-1 record
   cwl_cut_variable_shapes:
     type: File
-    doc: workflows/cwl/tools/cut-variable-shapes.cwl, a definition file of the shapes record
+    doc: workflow/tools/cut-variable-shapes.cwl, a definition file of the shapes record
   cwl_stage2:
     type: File
-    doc: workflows/cwl/tools/stage2.cwl, a definition file of the stage-2 record
+    doc: workflow/tools/stage2.cwl, a definition file of the stage-2 record
   cwl_plots:
     type: File
-    doc: workflows/cwl/tools/plots.cwl, a definition file of the plots record
+    doc: workflow/tools/plots.cwl, a definition file of the plots record
   stage_out_url:
     type: string
     default: ""
